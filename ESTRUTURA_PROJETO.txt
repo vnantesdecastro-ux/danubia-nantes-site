@@ -1,0 +1,42 @@
+📁 danubia-nantes-site/
+│
+├── 📁 app/                          # Páginas e rotas do Next.js
+│   ├── 📁 api/                      # API Routes (backend)
+│   │   ├── 📁 products/            # APIs de produtos
+│   │   ├── 📁 orders/              # APIs de pedidos
+│   │   └── 📁 shipping/            # API de cálculo de frete
+│   ├── 📁 produtos/                # Página pública de produtos
+│   ├── layout.tsx                  # Layout principal
+│   ├── page.tsx                    # Página inicial
+│   └── globals.css                 # Estilos globais
+│
+├── 📁 components/                   # Componentes React reutilizáveis
+│   ├── Header.tsx                  # Cabeçalho do site
+│   └── Footer.tsx                  # Rodapé do site
+│
+├── 📁 lib/                          # Bibliotecas e utilitários
+│   ├── prisma.ts                   # Cliente Prisma
+│   └── utils.ts                    # Funções utilitárias
+│
+├── 📁 prisma/                       # Configuração do banco de dados
+│   └── schema.prisma               # Schema do banco de dados
+│
+├── 📁 store/                        # Stores Zustand (estado global)
+│   └── cart-store.ts               # Store do carrinho de compras
+│
+├── 📁 public/                       # Arquivos estáticos (imagens, etc)
+│
+├── 📄 package.json                 # Dependências do projeto
+├── 📄 README.md                    # Documentação principal
+├── 📄 STATUS_PROJETO.md            # Status atual do desenvolvimento
+├── 📄 .env.example                 # Exemplo de variáveis de ambiente
+└── 📄 tsconfig.json                # Configuração TypeScript
+
+═══════════════════════════════════════════════════════════
+📂 LOCALIZAÇÃO COMPLETA:
+C:\Users\victo\Desktop\danubia-nantes-site
+═══════════════════════════════════════════════════════════
+
+
+
+

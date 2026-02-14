@@ -1,0 +1,27 @@
+# COMANDOS PARA EXECUTAR NO GIT BASH
+# Execute um por vez, na ordem abaixo
+
+# 1. Ir para a pasta do projeto
+cd /c/Users/victo/Desktop/danubia-nantes-site
+
+# 2. Inicializar Git (se ainda não tiver)
+git init
+
+# 3. Configurar seu nome e email
+git config user.name "Nantes"
+git config user.email "victornantes509@gmail.com"
+
+# 4. Adicionar todos os arquivos
+git add .
+
+# 5. Fazer primeiro commit
+git commit -m "Initial commit - Site Danúbia Nantes"
+
+# 6. Renomear branch para main
+git branch -M main
+
+# 7. Conectar ao GitHub
+git remote add origin https://github.com/vnantesdecastro-ux/danubia-nantes-site.git
+
+# 8. Enviar para GitHub (vai pedir username e token)
+git push -u origin main
