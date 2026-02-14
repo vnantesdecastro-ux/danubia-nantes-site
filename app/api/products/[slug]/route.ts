@@ -5,12 +5,11 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ slug: string }> | { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 15+ usa Promise para params
-    const resolvedParams = await Promise.resolve(params)
-    const slugParam = resolvedParams.slug
+    // Next.js 16+ usa Promise para params
+    const { slug: slugParam } = await params
     
     // Decodificar o slug caso tenha sido codificado
     const decodedSlug = decodeURIComponent(slugParam)
@@ -65,12 +64,11 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: Promise<{ slug: string }> | { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 15+ usa Promise para params
-    const resolvedParams = await Promise.resolve(params)
-    const slugParam = resolvedParams.slug
+    // Next.js 16+ usa Promise para params
+    const { slug: slugParam } = await params
     
     const body = await request.json()
 
@@ -119,12 +117,11 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ slug: string }> | { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 15+ usa Promise para params
-    const resolvedParams = await Promise.resolve(params)
-    const slugParam = resolvedParams.slug
+    // Next.js 16+ usa Promise para params
+    const { slug: slugParam } = await params
     
     await db.run('UPDATE products SET "isActive" = 0, "updatedAt" = datetime(\'now\') WHERE slug = ?', [slugParam])
 
