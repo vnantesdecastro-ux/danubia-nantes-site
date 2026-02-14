@@ -6,6 +6,8 @@ const SECRET = new TextEncoder().encode(
   process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'default-secret-key-change-in-production'
 )
 
+// Middleware para proteger rotas admin
+// Nota: Next.js 16 recomenda usar "proxy" ao invés de "middleware", mas ainda funciona
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
