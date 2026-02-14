@@ -12,6 +12,5 @@ export default defineConfig({
     url: process.env["DATABASE_URL"]?.startsWith("file:") 
       ? process.env["DATABASE_URL"] 
       : "file:./prisma/dev.db",
-    adapter: "sqlite",
   },
 });
