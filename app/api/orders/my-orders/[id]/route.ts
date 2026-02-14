@@ -25,9 +25,10 @@ async function getUserIdFromToken(request: Request): Promise<string | null> {
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const userId = await getUserIdFromToken(request)
 
     if (!userId) {
@@ -38,7 +39,7 @@ export async function GET(
     }
 
     // Buscar pedido
-    const order = await db.get('SELECT * FROM orders WHERE id = ? AND "userId" = ?', [params.id, userId])
+    const order = await db.get('SELECT * FROM orders WHERE id = ? AND "userId" = ?', [id, userId])
 
     if (!order) {
       return NextResponse.json(

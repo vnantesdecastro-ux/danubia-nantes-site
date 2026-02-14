@@ -5,10 +5,11 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const order = await db.get('SELECT * FROM orders WHERE id = ?', [params.id])
+    const { id } = await params
+    const order = await db.get('SELECT * FROM orders WHERE id = ?', [id])
 
     if (!order) {
       return NextResponse.json(
@@ -23,7 +24,7 @@ export async function GET(
        FROM "orderItems" oi
        LEFT JOIN products p ON oi."productId" = p.id
        WHERE oi."orderId" = ?`,
-      [params.id]
+      [id]
     )
 
     // Buscar endereço
