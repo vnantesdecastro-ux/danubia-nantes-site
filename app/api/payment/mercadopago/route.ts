@@ -100,15 +100,17 @@ export async function POST(request: Request) {
       const response = await preference.create({ body: preferenceData })
 
       // Para PIX, o QR Code vem na resposta
-      const qrCode = response.point_of_interaction?.transaction_data?.qr_code || 
-                     response.point_of_interaction?.transaction_data?.qr_code_base64 || null
+      // Usar 'as any' porque o tipo do Mercado Pago não inclui point_of_interaction no PreferenceResponse
+      const responseAny = response as any
+      const qrCode = responseAny.point_of_interaction?.transaction_data?.qr_code || 
+                     responseAny.point_of_interaction?.transaction_data?.qr_code_base64 || null
 
       return NextResponse.json({
         init_point: response.init_point,
         preference_id: response.id,
         qr_code: qrCode,
-        qr_code_base64: response.point_of_interaction?.transaction_data?.qr_code_base64 || null,
-        copy_paste: response.point_of_interaction?.transaction_data?.qr_code || null,
+        qr_code_base64: responseAny.point_of_interaction?.transaction_data?.qr_code_base64 || null,
+        copy_paste: responseAny.point_of_interaction?.transaction_data?.qr_code || null,
         orderId,
       })
     } else if (paymentMethod === 'credit_card') {
