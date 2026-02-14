@@ -105,6 +105,19 @@ export async function POST(request: Request) {
         )
 
         // Preparar dados para notificações
+        const items = orderItems.map((item: any) => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
+          subtotal: item.price * item.quantity,
+        }))
+        
+        // Calcular subtotal (soma dos itens)
+        const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0)
+        
+        // Calcular shipping (diferença entre total e subtotal)
+        const shipping = order.total - subtotal
+
         const orderData = {
           orderNumber: order.orderNumber,
           customerName: address?.name || 'Cliente',
@@ -119,13 +132,11 @@ export async function POST(request: Request) {
             state: address?.state || '',
             zipCode: address?.zipCode || '',
           },
+          items,
+          subtotal,
+          shipping,
           total: order.total,
-          items: orderItems.map((item: any) => ({
-            name: item.name,
-            quantity: item.quantity,
-            price: item.price,
-            subtotal: item.price * item.quantity,
-          })),
+          paymentMethod: order.paymentMethod || 'PIX',
         }
 
         // ===== NOTIFICAÇÕES PARA ADMIN =====
@@ -134,10 +145,7 @@ export async function POST(request: Request) {
         try {
           const adminEmail = process.env.ADMIN_EMAIL || process.env.EMAIL_USER
           if (adminEmail) {
-            const adminEmailHtml = getNewOrderEmailTemplate({
-              ...orderData,
-              paymentMethod: order.paymentMethod || 'PIX',
-            })
+            const adminEmailHtml = getNewOrderEmailTemplate(orderData)
             await sendEmail({
               to: adminEmail,
               subject: `💰 Pagamento Confirmado - Novo Pedido #${order.orderNumber}`,
