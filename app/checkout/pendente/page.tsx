@@ -1,9 +1,10 @@
 'use client'
 
+import { Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 
-export default function CheckoutPendingPage() {
+function CheckoutPendingContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const orderId = searchParams.get('orderId')
@@ -84,6 +85,18 @@ export default function CheckoutPendingPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function CheckoutPendingPage() {
+  return (
+    <Suspense fallback={
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center">Carregando...</div>
+      </div>
+    }>
+      <CheckoutPendingContent />
+    </Suspense>
   )
 }
 

@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
 import toast from 'react-hot-toast'
 import { QRCodeSVG } from 'qrcode.react'
 
-export default function PIXPaymentPage() {
+function PIXPaymentContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const orderId = searchParams.get('orderId')
@@ -298,6 +298,18 @@ export default function PIXPaymentPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function PIXPaymentPage() {
+  return (
+    <Suspense fallback={
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center">Carregando...</div>
+      </div>
+    }>
+      <PIXPaymentContent />
+    </Suspense>
   )
 }
 
