@@ -74,9 +74,19 @@ function LoginContent() {
 
     // Carregar e inicializar Google Sign In apenas para clientes
     if (!isAdminLogin && typeof window !== 'undefined') {
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+      // Usar window.location para garantir que pega a variável do build
+      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || (window as any).__NEXT_DATA__?.env?.NEXT_PUBLIC_GOOGLE_CLIENT_ID
       
-      if (clientId && googleButtonRef.current) {
+      console.log('Google Client ID disponível:', clientId ? 'Sim' : 'Não')
+      console.log('Client ID valor:', clientId || 'UNDEFINED')
+      
+      if (!clientId) {
+        console.error('NEXT_PUBLIC_GOOGLE_CLIENT_ID não está disponível!')
+        console.error('Verifique se a variável está configurada no Vercel e se foi feito redeploy após adicionar.')
+        return
+      }
+      
+      if (googleButtonRef.current) {
         // Carregar script do Google
         const loadGoogleScript = () => {
           return new Promise((resolve, reject) => {
@@ -89,8 +99,14 @@ function LoginContent() {
             script.src = 'https://accounts.google.com/gsi/client'
             script.async = true
             script.defer = true
-            script.onload = () => resolve(true)
-            script.onerror = () => reject(new Error('Erro ao carregar Google'))
+            script.onload = () => {
+              console.log('Script do Google carregado com sucesso')
+              resolve(true)
+            }
+            script.onerror = () => {
+              console.error('Erro ao carregar script do Google')
+              reject(new Error('Erro ao carregar Google'))
+            }
             document.head.appendChild(script)
           })
         }
@@ -98,24 +114,36 @@ function LoginContent() {
         loadGoogleScript()
           .then(() => {
             if (window.google && googleButtonRef.current) {
-              window.google.accounts.id.initialize({
-                client_id: clientId,
-                callback: handleGoogleCallback,
-              })
+              console.log('Inicializando Google Sign In com Client ID:', clientId)
+              
+              try {
+                window.google.accounts.id.initialize({
+                  client_id: clientId,
+                  callback: handleGoogleCallback,
+                })
 
-              // Renderizar o botão do Google
-              window.google.accounts.id.renderButton(googleButtonRef.current, {
-                type: 'standard',
-                theme: 'outline',
-                size: 'large',
-                text: 'signin_with',
-                width: '100%',
-              })
+                // Renderizar o botão do Google
+                window.google.accounts.id.renderButton(googleButtonRef.current, {
+                  type: 'standard',
+                  theme: 'outline',
+                  size: 'large',
+                  text: 'signin_with',
+                  width: '100%',
+                })
+                
+                console.log('Botão do Google renderizado com sucesso')
+              } catch (error) {
+                console.error('Erro ao renderizar botão do Google:', error)
+              }
+            } else {
+              console.error('window.google não está disponível ou googleButtonRef.current é null')
             }
           })
           .catch((error) => {
             console.error('Erro ao carregar Google:', error)
           })
+      } else {
+        console.error('googleButtonRef.current é null')
       }
     }
   }, [isAdminLogin, searchParams, handleGoogleCallback])

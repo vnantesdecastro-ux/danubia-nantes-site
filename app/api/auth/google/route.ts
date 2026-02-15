@@ -86,8 +86,19 @@ export async function POST(request: Request) {
     })
   } catch (error: any) {
     console.error('Error in Google auth:', error)
+    console.error('Error stack:', error.stack)
+    console.error('Error name:', error.name)
+    
+    // Retornar mais detalhes em desenvolvimento
+    const errorDetails = process.env.NODE_ENV === 'development' 
+      ? { message: error.message, stack: error.stack, name: error.name }
+      : { message: error.message }
+    
     return NextResponse.json(
-      { error: 'Erro ao autenticar com Google', details: error.message },
+      { 
+        error: 'Erro ao autenticar com Google', 
+        details: errorDetails 
+      },
       { status: 500 }
     )
   }
