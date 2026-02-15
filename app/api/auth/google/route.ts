@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db-simple'
+import { prisma } from '@/lib/prisma'
 import { SignJWT } from 'jose'
 import { randomUUID } from 'crypto'
 
@@ -23,33 +23,33 @@ export async function POST(request: Request) {
     const emailLower = email.toLowerCase()
 
     // Verificar se usuário já existe
-    let user = await db.get('SELECT * FROM users WHERE email = ?', [emailLower])
+    let user = await prisma.user.findUnique({
+      where: { email: emailLower },
+    })
 
     if (!user) {
       // Criar novo usuário automaticamente
-      const userId = randomUUID()
-      await db.run(
-        `INSERT INTO users (id, email, name, password, image, "isAdmin", "emailVerified", "createdAt", "updatedAt")
-         VALUES (?, ?, ?, NULL, ?, 0, datetime('now'), datetime('now'), datetime('now'))`,
-        [userId, emailLower, name || null, picture || null]
-      )
-
-      // Buscar o usuário criado
-      user = await db.get('SELECT * FROM users WHERE email = ?', [emailLower])
+      user = await prisma.user.create({
+        data: {
+          id: randomUUID(),
+          email: emailLower,
+          name: name || null,
+          password: null,
+          image: picture || null,
+          isAdmin: false,
+          emailVerified: new Date(),
+        },
+      })
     } else {
       // Atualizar dados do Google se necessário
-      await db.run(
-        `UPDATE users SET 
-          name = COALESCE(?, name),
-          image = COALESCE(?, image),
-          "emailVerified" = datetime('now'),
-          "updatedAt" = datetime('now')
-         WHERE email = ?`,
-        [name || null, picture || null, emailLower]
-      )
-
-      // Buscar usuário atualizado
-      user = await db.get('SELECT * FROM users WHERE email = ?', [emailLower])
+      user = await prisma.user.update({
+        where: { email: emailLower },
+        data: {
+          name: name || user.name,
+          image: picture || user.image,
+          emailVerified: new Date(),
+        },
+      })
     }
 
     if (!user) {
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     // Verificar se é admin (baseado no ADMIN_EMAIL
     const adminEmails = (process.env.ADMIN_EMAIL || '').split(',').map(e => e.trim().toLowerCase())
-    const isAdmin = adminEmails.includes(emailLower) || user.isAdmin === 1
+    const isAdmin = adminEmails.includes(emailLower) || user.isAdmin === true
 
     // Criar token JWT
     const token = await new SignJWT({
