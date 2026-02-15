@@ -78,6 +78,15 @@ function LoginContent() {
     try {
       setLoading(true)
       
+      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+      
+      if (!clientId) {
+        console.error('NEXT_PUBLIC_GOOGLE_CLIENT_ID não está configurado')
+        toast.error('Configuração do Google OAuth não encontrada. Faça um redeploy no Vercel após adicionar a variável.')
+        setLoading(false)
+        return
+      }
+
       // Carregar Google Identity Services
       if (!window.google) {
         const script = document.createElement('script')
@@ -88,14 +97,17 @@ function LoginContent() {
 
         await new Promise((resolve, reject) => {
           script.onload = resolve
-          script.onerror = reject
-          setTimeout(reject, 10000) // Timeout de 10s
+          script.onerror = () => {
+            console.error('Erro ao carregar script do Google')
+            reject(new Error('Erro ao carregar Google Identity Services'))
+          }
+          setTimeout(() => reject(new Error('Timeout ao carregar Google')), 10000)
         })
       }
 
       // Inicializar Google Sign In
       window.google.accounts.id.initialize({
-        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '',
+        client_id: clientId,
         callback: handleGoogleCallback,
       })
 
@@ -103,7 +115,7 @@ function LoginContent() {
       window.google.accounts.id.prompt()
     } catch (error: any) {
       console.error('Erro ao carregar Google:', error)
-      toast.error('Erro ao carregar login com Google. Use email e senha para acessar.')
+      toast.error(error.message || 'Erro ao carregar login com Google. Use email e senha para acessar.')
       setLoading(false)
     }
   }
