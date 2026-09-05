@@ -101,9 +101,7 @@ export default function CheckoutPage() {
 
     setCalculatingShipping(true)
     try {
-      const totalWeight = items.reduce((acc, item) => {
-        return acc + 0.5 * item.quantity
-      }, 0)
+      const totalWeight = items.reduce((acc, item) => acc + 0.3 * item.quantity, 0)
 
       const response = await fetch('/api/shipping', {
         method: 'POST',
@@ -142,7 +140,7 @@ export default function CheckoutPage() {
 
     setCalculatingShipping(true)
     try {
-      const totalWeight = items.reduce((sum, item) => sum + 0.5, 0)
+      const totalWeight = items.reduce((sum, item) => sum + 0.3 * item.quantity, 0)
 
       const response = await fetch('/api/shipping', {
         method: 'POST',
@@ -528,7 +526,11 @@ export default function CheckoutPage() {
                         <div>
                           <p className="font-semibold text-gray-900">{option.nome}</p>
                           <p className="text-sm text-gray-600">
-                            Entrega em até {option.prazo} dias úteis
+                            {option.prazo <= 0
+                              ? 'Retirada no ateliê, em Foz do Iguaçu'
+                              : option.prazo === 1
+                                ? 'Entrega em até 1 dia útil'
+                                : `Entrega em até ${option.prazo} dias úteis`}
                             {option.estimativa ? ' (estimativa)' : ''}
                           </p>
                         </div>
