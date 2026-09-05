@@ -1,14 +1,16 @@
 import fs from 'fs'
 import path from 'path'
+import { createRequire } from 'module'
 import { Pool } from 'pg'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import {
   getDatabaseUrl,
   isAccelerateUrl,
   isPostgresUrl,
 } from './db-url'
+
+const require = createRequire(import.meta.url)
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
@@ -37,6 +39,11 @@ function resolveSqlitePath(raw: string) {
   return tmpPath
 }
 
+function createSqliteAdapter(filePath: string) {
+  const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3') as typeof import('@prisma/adapter-better-sqlite3')
+  return new PrismaBetterSqlite3({ url: filePath })
+}
+
 function createPrismaClient() {
   const url = getDatabaseUrl()
   const log: Array<'error' | 'warn'> =
@@ -57,12 +64,12 @@ function createPrismaClient() {
   }
 
   if (process.env.VERCEL) {
-    console.error(
-      '[prisma] DATABASE_URL de arquivo SQLite não persiste na Vercel. Configure um Postgres (Neon) em DATABASE_URL.'
+    throw new Error(
+      'Na Vercel use um DATABASE_URL postgresql:// (Supabase). SQLite não é suportado no deploy.'
     )
   }
 
-  const adapter = new PrismaBetterSqlite3({ url: resolveSqlitePath(url) })
+  const adapter = createSqliteAdapter(resolveSqlitePath(url))
   return new PrismaClient({ adapter, log })
 }
 

@@ -18,20 +18,18 @@
     "ngrok": "scripts/start-ngrok.bat"
   },
   "engines": {
-    "node": ">=20"
+    "node": "20.x"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",
-    "@prisma/adapter-better-sqlite3": "^7.2.0",
     "@prisma/adapter-pg": "^7.2.0",
     "@prisma/client": "^7.2.0",
     "@vercel/blob": "^2.8.0",
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.0.3",
     "clsx": "^2.1.1",
     "correios-brasil": "^3.0.6",
     "dotenv": "^17.4.2",
@@ -49,7 +47,6 @@
     "react-dom": "19.2.3",
     "react-hot-toast": "^2.6.0",
     "server-only": "^0.0.1",
-    "sqlite3": "^5.1.7",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.2.1",
     "zustand": "^5.0.9"
@@ -66,5 +63,10 @@
     "eslint-config-next": "16.1.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "optionalDependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.2.0",
+    "better-sqlite3": "^13.0.3",
+    "sqlite3": "^5.1.7"
   }
 }
