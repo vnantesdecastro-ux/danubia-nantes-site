@@ -2,10 +2,8 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import { formatPrice } from '@/lib/utils'
-import { parseProductImages } from '@/lib/format'
+import ProductCard from '@/components/ProductCard'
 
 interface Product {
   id: string
@@ -44,80 +42,61 @@ function ProductsContent() {
     product.name.toLowerCase().includes(search.toLowerCase())
   )
 
+  const title = categoria === 'canecas' ? 'Canecas' : categoria === 'miniaturas' ? 'Miniaturas' : 'A loja'
+
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-16">
-        <div className="text-center">Carregando produtos...</div>
+        <div className="text-center text-stone-500">Carregando produtos...</div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto px-4 py-4 sm:py-8">
-      <h1 className="mb-6 sm:mb-8 text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">Nossos Produtos</h1>
+    <div className="container mx-auto px-4 py-10">
+      <div className="mb-8 max-w-2xl">
+        <p className="text-xs uppercase tracking-[0.22em] text-[#9a3412]">Catálogo</p>
+        <h1 className="mt-2 font-display text-4xl text-stone-900">{title}</h1>
+        <p className="mt-3 text-stone-600">Peças personalizadas, com foto, preço e envio calculado no checkout.</p>
+      </div>
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        {[
+          { href: '/produtos', label: 'Tudo', active: !categoria },
+          { href: '/produtos?categoria=miniaturas', label: 'Miniaturas', active: categoria === 'miniaturas' },
+          { href: '/produtos?categoria=canecas', label: 'Canecas', active: categoria === 'canecas' },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`rounded-full px-4 py-2 text-sm ${
+              item.active ? 'bg-[#9a3412] text-white' : 'border border-[#e4d9c8] bg-[#fffcf7] text-stone-700'
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="mb-8">
         <input
           type="text"
-          placeholder="Buscar produtos..."
+          placeholder="Buscar na loja"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          className="field max-w-md"
         />
       </div>
 
       {filteredProducts.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-gray-600">Nenhum produto encontrado.</p>
+        <div className="surface-card px-6 py-16 text-center">
+          <p className="text-stone-600">Nenhum produto encontrado.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map((product) => {
-            const images = parseProductImages(product.images)
-            return (
-              <Link
-                key={product.id}
-                href={`/produtos/${product.slug}`}
-                className="group overflow-hidden rounded-lg bg-white shadow-md transition-shadow hover:shadow-lg"
-                prefetch={true}
-              >
-                <div className="aspect-square bg-gray-100 relative">
-                  {images[0] ? (
-                    <Image
-                      src={images[0]}
-                      alt={product.name}
-                      fill
-                      className="object-cover transition-transform group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-gray-400">
-                      Sem imagem
-                    </div>
-                  )}
-                  {product.comparePrice && (
-                    <span className="absolute top-2 right-2 rounded-full bg-red-500 px-2 py-1 text-xs font-semibold text-white">
-                      {Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)}% OFF
-                    </span>
-                  )}
-                </div>
-                <div className="p-4">
-                  <h3 className="mb-2 text-lg font-semibold text-gray-900 line-clamp-2">
-                    {product.name}
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-bold text-amber-600">
-                      {formatPrice(product.price)}
-                    </span>
-                    {product.comparePrice && (
-                      <span className="text-sm text-gray-500 line-through">
-                        {formatPrice(product.comparePrice)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            )
-          })}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
       )}
     </div>
@@ -126,7 +105,7 @@ function ProductsContent() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="container mx-auto px-4 py-16 text-center">Carregando produtos...</div>}>
+    <Suspense fallback={<div className="container mx-auto px-4 py-16 text-center text-stone-500">Carregando produtos...</div>}>
       <ProductsContent />
     </Suspense>
   )

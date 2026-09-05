@@ -41,7 +41,7 @@ export default function CartPage() {
           <p className="text-gray-600 mb-8">Adicione produtos para começar a comprar!</p>
           <Link
             href="/produtos"
-            className="inline-block rounded-lg bg-amber-600 px-6 py-3 text-white font-semibold transition-colors hover:bg-amber-700"
+            className="btn-primary"
           >
             Ver Produtos
           </Link>

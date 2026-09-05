@@ -9,18 +9,16 @@ export const metadata: Metadata = {
 
 export default function SobrePage() {
   return (
-    <div className="bg-amber-50/40">
-      <section className="bg-gradient-to-br from-amber-50 to-amber-100 py-16">
-        <div className="container mx-auto px-4 max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-700 mb-3">Nossa história</p>
-          <h1 className="text-4xl font-bold text-amber-900 mb-4">Sobre a Danúbia Nantes</h1>
-          <p className="text-lg text-amber-800">
-            Personalizados únicos para quem ama carros clássicos, detalhes e presentes feitos com carinho.
-          </p>
-        </div>
+    <div>
+      <section className="container mx-auto px-4 py-16 max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9a3412] mb-3">Nossa história</p>
+        <h1 className="font-display text-4xl sm:text-5xl text-stone-900 mb-5">Sobre a Danúbia Nantes</h1>
+        <p className="text-lg text-stone-600 leading-relaxed">
+          Personalizados únicos para quem ama carros clássicos, detalhes e presentes feitos com carinho.
+        </p>
       </section>
 
-      <section className="container mx-auto px-4 py-16 max-w-3xl space-y-8 text-gray-700 leading-relaxed">
+      <section className="container mx-auto px-4 pb-16 max-w-3xl space-y-8 text-stone-700 leading-relaxed">
         <p>
           A <strong>Danúbia Nantes Personalizados</strong> nasceu do gosto por miniaturas de carros — Fuscas, Kombis e
           outros clássicos — e pela vontade de transformar objetos do dia a dia em peças exclusivas. Cada produto é
@@ -37,24 +35,18 @@ export default function SobrePage() {
             { title: 'Qualidade', text: 'Acabamento caprichado e atenção aos detalhes de cada encomenda.' },
             { title: 'Envio para o Brasil', text: 'Frete calculado no checkout e rastreamento quando o pedido sai.' },
           ].map((item) => (
-            <div key={item.title} className="rounded-xl bg-white p-5 shadow-sm border border-amber-100">
-              <h2 className="font-semibold text-amber-900 mb-2">{item.title}</h2>
-              <p className="text-sm text-gray-600">{item.text}</p>
+            <div key={item.title} className="surface-card p-5">
+              <h2 className="font-display text-xl text-stone-900 mb-2">{item.title}</h2>
+              <p className="text-sm text-stone-600">{item.text}</p>
             </div>
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 pt-4">
-          <Link
-            href="/produtos"
-            className="inline-flex justify-center rounded-lg bg-amber-600 px-6 py-3 font-semibold text-white hover:bg-amber-700"
-          >
-            Ver produtos
+        <div className="flex flex-col sm:flex-row gap-3 pt-4">
+          <Link href="/produtos" className="btn-primary">
+            Ver a loja
           </Link>
-          <Link
-            href="/contato"
-            className="inline-flex justify-center rounded-lg border-2 border-amber-600 px-6 py-3 font-semibold text-amber-700 hover:bg-amber-50"
-          >
+          <Link href="/contato" className="btn-secondary">
             Falar conosco
           </Link>
         </div>

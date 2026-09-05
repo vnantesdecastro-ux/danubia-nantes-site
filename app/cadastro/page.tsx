@@ -94,9 +94,10 @@ export default function RegisterPage() {
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-md mx-auto">
-        <div className="bg-white rounded-lg shadow-lg p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            Criar Conta
+        <div className="surface-card p-8">
+          <p className="text-center text-xs uppercase tracking-[0.22em] text-[#9a3412]">Conta</p>
+          <h1 className="font-display text-3xl text-stone-900 mb-6 text-center mt-2">
+            Criar conta
           </h1>
 
           <div className="mb-6">
@@ -110,7 +111,7 @@ export default function RegisterPage() {
                 <div className="w-full border-t border-gray-300"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">ou</span>
+                <span className="px-2 bg-[#fffcf7] text-stone-500">ou</span>
               </div>
             </div>
           </div>
@@ -125,7 +126,7 @@ export default function RegisterPage() {
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="Seu nome completo"
               />
             </div>
@@ -139,7 +140,7 @@ export default function RegisterPage() {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="seu@email.com"
               />
             </div>
@@ -152,7 +153,7 @@ export default function RegisterPage() {
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="(45) 98835-3357"
               />
             </div>
@@ -167,7 +168,7 @@ export default function RegisterPage() {
                 minLength={6}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="Mínimo 6 caracteres"
               />
             </div>
@@ -182,7 +183,7 @@ export default function RegisterPage() {
                 minLength={6}
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="Confirme sua senha"
               />
             </div>
@@ -190,7 +191,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-amber-600 px-6 py-3 text-white font-semibold transition-colors hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary w-full"
             >
               {loading ? 'Criando conta...' : 'Criar Conta'}
             </button>
@@ -199,7 +200,7 @@ export default function RegisterPage() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
               Já tem uma conta?{' '}
-              <Link href="/login" className="text-amber-600 hover:text-amber-700 font-medium">
+                <Link href="/login" className="text-[#9a3412] hover:underline font-medium">
                 Fazer login
               </Link>
             </p>

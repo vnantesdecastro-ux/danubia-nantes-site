@@ -52,16 +52,17 @@ export default function Header() {
     window.location.href = '/'
   }
 
-  const navLinkClass = 'text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors'
+  const navLinkClass =
+    'text-[13px] tracking-[0.14em] uppercase text-stone-600 hover:text-[#9a3412] transition-colors'
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+    <header className="sticky top-0 z-50 border-b border-[#e4d9c8] bg-[#f4efe6]/90 backdrop-blur-md">
+      <div className="container mx-auto flex h-[4.25rem] items-center justify-between px-4">
         <Logo />
 
-        <nav className="hidden md:flex items-center space-x-6">
+        <nav className="hidden md:flex items-center gap-8">
           <Link href="/produtos" className={navLinkClass}>
-            Produtos
+            Loja
           </Link>
           <Link href="/sobre" className={navLinkClass}>
             Sobre
@@ -71,22 +72,22 @@ export default function Header() {
           </Link>
         </nav>
 
-        <div className="flex items-center space-x-2 sm:space-x-4">
+        <div className="flex items-center gap-1 sm:gap-3">
           <Link
             href="/carrinho"
-            className="relative flex items-center justify-center p-2 text-gray-700 hover:text-amber-600 transition-colors"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-stone-700 hover:bg-white/70"
             aria-label="Carrinho"
           >
-            <svg className="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth="2"
+                strokeWidth="1.7"
                 d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
               />
             </svg>
             {mounted && itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-600 text-xs font-bold text-white">
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9a3412] px-1 text-[10px] font-bold text-white">
                 {itemCount}
               </span>
             )}
@@ -94,7 +95,7 @@ export default function Header() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-gray-700 hover:text-amber-600"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-full text-stone-700"
             aria-label="Menu"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,14 +107,14 @@ export default function Header() {
             </svg>
           </button>
 
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden md:flex items-center gap-4">
             {user ? (
               <>
                 <Link href="/minha-conta" className={navLinkClass}>
-                  Minha Conta
+                  Conta
                 </Link>
                 {user.isAdmin && (
-                  <Link href="/admin" className="px-3 py-1.5 text-sm font-semibold rounded-md bg-amber-600 text-white hover:bg-amber-700">
+                  <Link href="/admin" className="btn-primary !px-4 !py-2 text-xs tracking-wide">
                     Painel
                   </Link>
                 )}
@@ -122,10 +123,7 @@ export default function Header() {
                 </button>
               </>
             ) : (
-              <Link
-                href="/login"
-                className="px-4 py-2 text-sm font-semibold rounded-md bg-amber-600 text-white hover:bg-amber-700"
-              >
+              <Link href="/login" className="btn-primary !px-5 !py-2.5 text-sm">
                 Entrar
               </Link>
             )}
@@ -134,33 +132,33 @@ export default function Header() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-white">
-          <nav className="container mx-auto px-4 py-4 space-y-2">
-            <Link href="/produtos" className="block py-2 text-sm font-medium text-gray-700" onClick={() => setMobileMenuOpen(false)}>
-              Produtos
+        <div className="md:hidden border-t border-[#e4d9c8] bg-[#f4efe6]">
+          <nav className="container mx-auto px-4 py-4 space-y-1">
+            <Link href="/produtos" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
+              Loja
             </Link>
-            <Link href="/sobre" className="block py-2 text-sm font-medium text-gray-700" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/sobre" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
               Sobre
             </Link>
-            <Link href="/contato" className="block py-2 text-sm font-medium text-gray-700" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/contato" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
               Contato
             </Link>
             {user ? (
               <>
-                <Link href="/minha-conta" className="block py-2 text-sm font-medium text-gray-700" onClick={() => setMobileMenuOpen(false)}>
-                  Minha Conta
+                <Link href="/minha-conta" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
+                  Minha conta
                 </Link>
                 {user.isAdmin && (
-                  <Link href="/admin" className="block py-2 text-sm font-medium text-amber-700" onClick={() => setMobileMenuOpen(false)}>
+                  <Link href="/admin" className="block py-3 text-sm font-medium text-[#9a3412]" onClick={() => setMobileMenuOpen(false)}>
                     Painel
                   </Link>
                 )}
-                <button onClick={handleLogout} className="block py-2 text-sm font-medium text-gray-700">
+                <button onClick={handleLogout} className="block py-3 text-sm font-medium">
                   Sair
                 </button>
               </>
             ) : (
-              <Link href="/login" className="block py-2 text-sm font-semibold text-amber-700" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/login" className="block py-3 text-sm font-semibold text-[#9a3412]" onClick={() => setMobileMenuOpen(false)}>
                 Entrar
               </Link>
             )}

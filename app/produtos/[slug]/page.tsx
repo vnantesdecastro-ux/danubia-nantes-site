@@ -113,7 +113,7 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-16">
-        <div className="text-center">Carregando produto...</div>
+        <div className="text-center text-stone-500">Carregando produto...</div>
       </div>
     )
   }
@@ -122,9 +122,9 @@ export default function ProductDetailPage() {
     return (
       <div className="container mx-auto px-4 py-16">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">Produto não encontrado</p>
-          <Link href="/produtos" className="text-amber-600 hover:text-amber-700">
-            Voltar para produtos
+          <p className="text-stone-600 mb-4">Produto não encontrado</p>
+          <Link href="/produtos" className="text-[#9a3412] font-semibold">
+            Voltar para a loja
           </Link>
         </div>
       </div>
@@ -136,24 +136,22 @@ export default function ProductDetailPage() {
   const hasDiscount = product.comparePrice && product.comparePrice > product.price
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Breadcrumb */}
-      <nav className="mb-8 text-sm">
-        <Link href="/" className="text-gray-600 hover:text-amber-600">
+    <div className="container mx-auto px-4 py-10">
+      <nav className="mb-8 text-sm text-stone-500">
+        <Link href="/" className="hover:text-[#9a3412]">
           Início
         </Link>
-        <span className="mx-2 text-gray-400">/</span>
-        <Link href="/produtos" className="text-gray-600 hover:text-amber-600">
-          Produtos
+        <span className="mx-2">/</span>
+        <Link href="/produtos" className="hover:text-[#9a3412]">
+          Loja
         </Link>
-        <span className="mx-2 text-gray-400">/</span>
-        <span className="text-gray-900">{product.name}</span>
+        <span className="mx-2">/</span>
+        <span className="text-stone-900">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12">
-        {/* Galeria de Imagens */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14">
         <div>
-          <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden mb-4 relative">
+          <div className="aspect-square bg-[#efe6d8] rounded-3xl overflow-hidden mb-4 relative border border-[#e4d9c8]">
             {images[selectedImage] ? (
               <img
                 src={images[selectedImage]}
@@ -166,8 +164,8 @@ export default function ProductDetailPage() {
               </div>
             )}
             {hasDiscount && (
-              <span className="absolute top-4 right-4 rounded-full bg-red-500 px-3 py-1 text-sm font-semibold text-white">
-                {Math.round(((product.comparePrice! - product.price) / product.comparePrice!) * 100)}% OFF
+              <span className="absolute top-4 left-4 rounded-full bg-[#9a3412] px-3 py-1 text-sm font-semibold text-white">
+                {Math.round(((product.comparePrice! - product.price) / product.comparePrice!) * 100)}% off
               </span>
             )}
           </div>
@@ -180,7 +178,7 @@ export default function ProductDetailPage() {
                   key={index}
                   onClick={() => setSelectedImage(index)}
                   className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 ${
-                    selectedImage === index ? 'border-amber-600' : 'border-gray-200'
+                    selectedImage === index ? 'border-[#9a3412]' : 'border-[#e4d9c8]'
                   }`}
                 >
                   <img
@@ -196,14 +194,14 @@ export default function ProductDetailPage() {
 
         {/* Informações do Produto */}
         <div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">{product.name}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl text-stone-900 mb-4">{product.name}</h1>
 
           {product.sku && (
             <p className="text-sm text-gray-600 mb-4">SKU: {product.sku}</p>
           )}
 
           <div className="flex items-center gap-4 mb-6 flex-wrap">
-            <span className="text-3xl sm:text-4xl font-bold text-amber-600">
+            <span className="text-3xl sm:text-4xl font-semibold text-[#9a3412]">
               {formatPrice(product.price)}
             </span>
             {product.comparePrice && (
@@ -259,7 +257,7 @@ export default function ProductDetailPage() {
 
               <button
                 onClick={handleAddToCart}
-                className="w-full rounded-lg bg-amber-600 px-8 py-4 text-white font-semibold text-lg transition-colors hover:bg-amber-700"
+                className="btn-primary w-full !rounded-2xl py-4 text-lg"
               >
                 Adicionar ao Carrinho
               </button>

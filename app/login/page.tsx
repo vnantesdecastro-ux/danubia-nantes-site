@@ -94,17 +94,18 @@ function LoginContent() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 sm:py-16">
+    <div className="container mx-auto px-4 py-12 sm:py-16">
       <div className="max-w-md mx-auto">
-        <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            {isAdminLogin ? 'Login Admin' : 'Login'}
+        <div className="surface-card p-6 sm:p-8">
+          <p className="text-center text-xs uppercase tracking-[0.22em] text-[#9a3412]">Acesso</p>
+          <h1 className="font-display text-3xl text-stone-900 mb-6 text-center mt-2">
+            {isAdminLogin ? 'Área admin' : 'Entrar'}
           </h1>
 
           <div className="mb-4">
             <button
               onClick={() => setIsAdminLogin(!isAdminLogin)}
-              className="text-sm text-amber-600 hover:text-amber-700"
+              className="text-sm text-[#9a3412] hover:underline"
             >
               {isAdminLogin ? 'Sou cliente' : 'Sou administrador'}
             </button>
@@ -118,7 +119,7 @@ function LoginContent() {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">ou</span>
+                  <span className="px-2 bg-[#fffcf7] text-stone-500">ou</span>
                 </div>
               </div>
             </div>
@@ -134,7 +135,7 @@ function LoginContent() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-3 sm:py-2 text-base focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="seu@email.com"
               />
             </div>
@@ -147,7 +148,7 @@ function LoginContent() {
                 {!isAdminLogin && (
                   <Link
                     href="/esqueci-senha"
-                    className="text-sm text-amber-600 hover:text-amber-700 font-medium"
+                    className="text-sm text-[#9a3412] hover:underline font-medium"
                   >
                     Esqueci minha senha
                   </Link>
@@ -158,7 +159,7 @@ function LoginContent() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-3 sm:py-2 text-base focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="field"
                 placeholder="Sua senha"
               />
             </div>
@@ -166,7 +167,7 @@ function LoginContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-amber-600 px-6 py-3 text-white font-semibold transition-colors hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary w-full"
             >
               {loading ? 'Entrando...' : 'Entrar'}
             </button>
@@ -176,7 +177,7 @@ function LoginContent() {
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
                 Não tem uma conta?{' '}
-                <Link href="/cadastro" className="text-amber-600 hover:text-amber-700 font-medium">
+                  <Link href="/cadastro" className="text-[#9a3412] hover:underline font-medium">
                   Criar conta
                 </Link>
               </p>
