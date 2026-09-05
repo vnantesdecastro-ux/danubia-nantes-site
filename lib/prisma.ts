@@ -1,4 +1,3 @@
-import fs from 'fs'
 import path from 'path'
 import { createRequire } from 'module'
 import { Pool } from 'pg'
@@ -10,7 +9,7 @@ import {
   isPostgresUrl,
 } from './db-url'
 
-const require = createRequire(import.meta.url)
+const nodeRequire = createRequire(import.meta.url)
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
@@ -20,27 +19,16 @@ const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build'
 
 function resolveSqlitePath(raw: string) {
   const withoutProtocol = raw.replace(/^file:/, '')
-  const absolute = path.isAbsolute(withoutProtocol)
+  return path.isAbsolute(withoutProtocol)
     ? withoutProtocol
     : path.join(process.cwd(), withoutProtocol)
-
-  if (!process.env.VERCEL) {
-    return absolute
-  }
-
-  const tmpPath = path.join('/tmp', 'danubia.db')
-  try {
-    if (fs.existsSync(absolute) && !fs.existsSync(tmpPath)) {
-      fs.copyFileSync(absolute, tmpPath)
-    }
-  } catch (error) {
-    console.error('Não foi possível copiar o SQLite para /tmp:', error)
-  }
-  return tmpPath
 }
 
 function createSqliteAdapter(filePath: string) {
-  const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3') as typeof import('@prisma/adapter-better-sqlite3')
+  const spec = ['@prisma', 'adapter-better-sqlite3'].join('/')
+  const { PrismaBetterSqlite3 } = nodeRequire(spec) as {
+    PrismaBetterSqlite3: new (config: { url: string }) => object
+  }
   return new PrismaBetterSqlite3({ url: filePath })
 }
 
