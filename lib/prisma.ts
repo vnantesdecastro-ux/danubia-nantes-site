@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import {
   getDatabaseUrl,
+  getPostgresPoolConfig,
   isAccelerateUrl,
   isPostgresUrl,
 } from './db-url'
@@ -42,12 +43,7 @@ function createPrismaClient() {
   }
 
   if (isPostgresUrl(url)) {
-    const adapter = new PrismaPg(
-      new Pool({
-        connectionString: url,
-        max: 1,
-      })
-    )
+    const adapter = new PrismaPg(new Pool(getPostgresPoolConfig(url)))
     return new PrismaClient({ adapter, log })
   }
 
