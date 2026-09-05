@@ -1,60 +1,43 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db-simple'
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'crypto'
+import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { email, password, name, phone } = body
+    const { email, password, name, phone } = await request.json()
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email e senha são obrigatórios' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Email e senha são obrigatórios' }, { status: 400 })
     }
 
-    // Para registro de cliente, qualquer email pode se cadastrar
-    // Não precisa verificar ADMIN_EMAIL aqui
+    if (String(password).length < 6) {
+      return NextResponse.json({ error: 'A senha deve ter pelo menos 6 caracteres' }, { status: 400 })
+    }
 
-    // Verificar se email já existe
-    const existingUser = await db.get('SELECT id FROM users WHERE email = ?', [email.toLowerCase()])
-    
+    const emailLower = email.toLowerCase()
+    const existingUser = await prisma.user.findUnique({ where: { email: emailLower } })
     if (existingUser) {
-      return NextResponse.json(
-        { error: 'Email já cadastrado' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Email já cadastrado' }, { status: 400 })
     }
 
-    // Hash da senha
-    const hashedPassword = await bcrypt.hash(password, 10)
-
-    // Criar usuário
-    const userId = randomUUID()
-    await db.run(
-      `INSERT INTO users (id, email, name, password, phone, "isAdmin", "createdAt", "updatedAt")
-       VALUES (?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))`,
-      [
-        userId,
-        email.toLowerCase(),
-        name || null,
-        hashedPassword,
-        phone || null,
-      ]
-    )
+    const user = await prisma.user.create({
+      data: {
+        id: randomUUID(),
+        email: emailLower,
+        password: await bcrypt.hash(password, 12),
+        name: name || null,
+        phone: phone || null,
+        isAdmin: false,
+      },
+    })
 
     return NextResponse.json(
       {
         message: 'Cadastro realizado com sucesso',
-        user: {
-          id: userId,
-          email: email.toLowerCase(),
-          name: name || null,
-        },
+        user: { id: user.id, email: user.email, name: user.name },
       },
       { status: 201 }
     )

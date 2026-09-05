@@ -1,54 +1,29 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db-simple'
+import { prisma } from '@/lib/prisma'
+import { parseProductImages } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url)
-    const trackingCode = searchParams.get('code')
-
+    const trackingCode = new URL(request.url).searchParams.get('code')
     if (!trackingCode) {
-      return NextResponse.json(
-        { error: 'Código de rastreamento é obrigatório' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Código de rastreamento é obrigatório' }, { status: 400 })
     }
 
-    // Buscar pedido pelo código de rastreamento
-    const order = await db.get(
-      `SELECT 
-        o.id, o.orderNumber, o.status, o.paymentStatus, o.total, o.createdAt,
-        o.trackingCode, o.paymentMethod,
-        a.name as customerName, a.email as customerEmail, a.phone as customerPhone,
-        a.street, a.number, a.complement, a.neighborhood, a.city, a.state, a.zipCode
-      FROM orders o
-      LEFT JOIN addresses a ON o.addressId = a.id
-      WHERE o.trackingCode = ?`,
-      [trackingCode.trim().toUpperCase()]
-    )
+    const order = await prisma.order.findFirst({
+      where: { trackingCode: trackingCode.trim().toUpperCase() },
+      include: {
+        address: true,
+        items: { include: { product: true } },
+      },
+    })
 
     if (!order) {
-      return NextResponse.json(
-        { error: 'Código de rastreamento não encontrado' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Código de rastreamento não encontrado' }, { status: 404 })
     }
 
-    // Buscar itens do pedido
-    const items = await db.all(
-      `SELECT 
-        oi.quantity, oi.price,
-        p.name, p.slug, p.images
-      FROM order_items oi
-      LEFT JOIN products p ON oi.productId = p.id
-      WHERE oi.orderId = ?
-      ORDER BY oi.id`,
-      [order.id]
-    )
-
-    // Formatar resposta
-    const response = {
+    return NextResponse.json({
       order: {
         orderNumber: order.orderNumber,
         status: order.status,
@@ -59,36 +34,30 @@ export async function GET(request: Request) {
         createdAt: order.createdAt,
       },
       customer: {
-        name: order.customerName,
-        email: order.customerEmail,
-        phone: order.customerPhone,
+        name: order.customerName || order.address.name,
+        email: order.customerEmail || order.address.email,
+        phone: order.customerPhone || order.address.phone,
       },
       address: {
-        street: order.street,
-        number: order.number,
-        complement: order.complement,
-        neighborhood: order.neighborhood,
-        city: order.city,
-        state: order.state,
-        zipCode: order.zipCode,
+        street: order.address.street,
+        number: order.address.number,
+        complement: order.address.complement,
+        neighborhood: order.address.neighborhood,
+        city: order.address.city,
+        state: order.address.state,
+        zipCode: order.address.zipCode,
       },
-      items: items.map((item: any) => ({
-        name: item.name,
+      items: order.items.map((item) => ({
+        name: item.product.name,
         quantity: item.quantity,
         price: item.price,
         subtotal: item.quantity * item.price,
-        slug: item.slug,
-        images: item.images ? JSON.parse(item.images) : [],
+        slug: item.product.slug,
+        images: parseProductImages(item.product.images),
       })),
-    }
-
-    return NextResponse.json(response)
-  } catch (error: any) {
+    })
+  } catch (error) {
     console.error('Error fetching tracking:', error)
-    return NextResponse.json(
-      { error: 'Erro ao buscar informações de rastreamento' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao buscar informações de rastreamento' }, { status: 500 })
   }
 }
-

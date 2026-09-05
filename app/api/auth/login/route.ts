@@ -1,12 +1,7 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
-import { db } from '@/lib/db-simple'
-import { SignJWT } from 'jose'
-
-const SECRET = new TextEncoder().encode(
-  process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'default-secret-key-change-in-production'
-)
+import { prisma } from '@/lib/prisma'
+import { isAdminEmail, setAuthCookie, signUserToken, toPublicUser } from '@/lib/auth-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,74 +10,33 @@ export async function POST(request: Request) {
     const { email, password } = await request.json()
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email e senha são obrigatórios' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Email e senha são obrigatórios' }, { status: 400 })
     }
 
-    // Verificar se o email está na lista de emails admin (para login admin)
-    const adminEmails = (process.env.ADMIN_EMAIL || '').split(',').map(e => e.trim().toLowerCase())
     const emailLower = email.toLowerCase()
-    
-    if (!adminEmails.includes(emailLower)) {
-      return NextResponse.json(
-        { error: 'Email não autorizado para fazer login como admin' },
-        { status: 403 }
-      )
+    if (!isAdminEmail(emailLower)) {
+      return NextResponse.json({ error: 'Email não autorizado para login admin' }, { status: 403 })
     }
 
-    // Buscar usuário diretamente no SQLite
-    const user = await db.get(
-      'SELECT * FROM users WHERE email = ?',
-      [emailLower]
-    )
-
-    if (!user || !user.password) {
-      return NextResponse.json(
-        { error: 'Email ou senha inválidos' },
-        { status: 401 }
-      )
+    const user = await prisma.user.findUnique({ where: { email: emailLower } })
+    if (!user?.password) {
+      return NextResponse.json({ error: 'Email ou senha inválidos' }, { status: 401 })
     }
 
-    // Verificar senha
     const isValid = await bcrypt.compare(password, user.password)
     if (!isValid) {
-      return NextResponse.json(
-        { error: 'Email ou senha inválidos' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Email ou senha inválidos' }, { status: 401 })
     }
 
-    // Criar token JWT
-    const token = await new SignJWT({
-      userId: user.id,
-      email: user.email,
-      isAdmin: user.isAdmin === 1,
-    })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setIssuedAt()
-      .setExpirationTime('7d')
-      .sign(SECRET)
+    const publicUser = toPublicUser(user)
+    if (!publicUser.isAdmin) {
+      return NextResponse.json({ error: 'Email não autorizado para login admin' }, { status: 403 })
+    }
 
-    // Definir cookie
-    const cookieStore = await cookies()
-    cookieStore.set('auth-token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7,
-      path: '/',
-    })
+    const token = await signUserToken(publicUser, '7d')
+    await setAuthCookie(token)
 
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        isAdmin: user.isAdmin === 1,
-      },
-    })
+    return NextResponse.json({ user: publicUser, token })
   } catch (error: any) {
     console.error('Login error:', error)
     return NextResponse.json(

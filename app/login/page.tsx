@@ -1,65 +1,40 @@
 'use client'
 
-import React, { Suspense, useState, useEffect, useRef, useCallback } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import React, { Suspense, useState, useEffect, useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
-
-declare global {
-  interface Window {
-    google?: any
-  }
-}
+import GoogleSignInButton from '@/components/GoogleSignInButton'
 
 function LoginContent() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isAdminLogin, setIsAdminLogin] = useState(false)
-  const googleButtonRef = useRef<HTMLDivElement>(null)
 
-  const handleGoogleCallback = useCallback(async (response: any) => {
+  const handleGoogleCredential = useCallback(async (credential: string) => {
+    setLoading(true)
     try {
-      setLoading(true)
-
-      // Decodificar o token JWT do Google
-      const payload = JSON.parse(atob(response.credential.split('.')[1]))
-      
-      // Enviar para nossa API
       const apiResponse = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: payload.email,
-          name: payload.name,
-          picture: payload.picture,
-          googleId: payload.sub,
-        }),
+        credentials: 'include',
+        body: JSON.stringify({ credential }),
       })
 
       const data = await apiResponse.json()
-
       if (!apiResponse.ok) {
         throw new Error(data.error || 'Erro ao fazer login com Google')
       }
 
-      // Guardar token no localStorage
       if (data.token) {
         localStorage.setItem('auth-token', data.token)
         localStorage.setItem('user', JSON.stringify(data.user))
       }
 
       toast.success('Login com Google realizado com sucesso!')
-
-      setTimeout(() => {
-        if (data.user?.isAdmin) {
-          window.location.href = '/admin'
-        } else {
-          window.location.href = '/minha-conta'
-        }
-      }, 500)
+      window.location.href = data.user?.isAdmin ? '/admin' : '/minha-conta'
     } catch (error: any) {
       toast.error(error.message || 'Erro ao fazer login com Google')
       setLoading(false)
@@ -67,86 +42,13 @@ function LoginContent() {
   }, [])
 
   useEffect(() => {
-    // Verificar se foi redirecionado após cadastro
     if (searchParams.get('registered') === 'true') {
       toast.success('Cadastro realizado! Faça login para continuar.')
     }
-
-    // Carregar e inicializar Google Sign In apenas para clientes
-    if (!isAdminLogin && typeof window !== 'undefined') {
-      // Usar window.location para garantir que pega a variável do build
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || (window as any).__NEXT_DATA__?.env?.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-      
-      console.log('Google Client ID disponível:', clientId ? 'Sim' : 'Não')
-      console.log('Client ID valor:', clientId || 'UNDEFINED')
-      
-      if (!clientId) {
-        console.error('NEXT_PUBLIC_GOOGLE_CLIENT_ID não está disponível!')
-        console.error('Verifique se a variável está configurada no Vercel e se foi feito redeploy após adicionar.')
-        return
-      }
-      
-      if (googleButtonRef.current) {
-        // Carregar script do Google
-        const loadGoogleScript = () => {
-          return new Promise((resolve, reject) => {
-            if (window.google) {
-              resolve(true)
-              return
-            }
-
-            const script = document.createElement('script')
-            script.src = 'https://accounts.google.com/gsi/client'
-            script.async = true
-            script.defer = true
-            script.onload = () => {
-              console.log('Script do Google carregado com sucesso')
-              resolve(true)
-            }
-            script.onerror = () => {
-              console.error('Erro ao carregar script do Google')
-              reject(new Error('Erro ao carregar Google'))
-            }
-            document.head.appendChild(script)
-          })
-        }
-
-        loadGoogleScript()
-          .then(() => {
-            if (window.google && googleButtonRef.current) {
-              console.log('Inicializando Google Sign In com Client ID:', clientId)
-              
-              try {
-                window.google.accounts.id.initialize({
-                  client_id: clientId,
-                  callback: handleGoogleCallback,
-                })
-
-                // Renderizar o botão do Google
-                window.google.accounts.id.renderButton(googleButtonRef.current, {
-                  type: 'standard',
-                  theme: 'outline',
-                  size: 'large',
-                  text: 'signin_with',
-                  width: '100%',
-                })
-                
-                console.log('Botão do Google renderizado com sucesso')
-              } catch (error) {
-                console.error('Erro ao renderizar botão do Google:', error)
-              }
-            } else {
-              console.error('window.google não está disponível ou googleButtonRef.current é null')
-            }
-          })
-          .catch((error) => {
-            console.error('Erro ao carregar Google:', error)
-          })
-      } else {
-        console.error('googleButtonRef.current é null')
-      }
+    if (searchParams.get('admin') === '1') {
+      setIsAdminLogin(true)
     }
-  }, [isAdminLogin, searchParams, handleGoogleCallback])
+  }, [searchParams])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -157,6 +59,7 @@ function LoginContent() {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       })
 
@@ -166,8 +69,7 @@ function LoginContent() {
         throw new Error(data.error || 'Erro ao fazer login')
       }
 
-      // Se for login de cliente, guardar token no localStorage
-      if (!isAdminLogin && data.token) {
+      if (data.token) {
         localStorage.setItem('auth-token', data.token)
         localStorage.setItem('user', JSON.stringify(data.user))
       }
@@ -208,10 +110,9 @@ function LoginContent() {
             </button>
           </div>
 
-          {/* Botão Google - apenas para clientes */}
           {!isAdminLogin && (
             <div className="mb-6">
-              <div ref={googleButtonRef} className="w-full flex justify-center"></div>
+              <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
               <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-300"></div>

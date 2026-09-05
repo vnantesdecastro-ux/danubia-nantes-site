@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import 'dotenv/config'
+import { prisma } from '../lib/prisma'
 
 async function main() {
-  console.log('🌱 Iniciando seed do banco de dados...')
+  console.log('Iniciando seed do banco de dados...')
 
-  // Criar categoria padrão
   const categoria = await prisma.category.upsert({
     where: { slug: 'miniaturas' },
     update: {},
@@ -16,9 +14,8 @@ async function main() {
     },
   })
 
-  console.log('✅ Categoria criada:', categoria.name)
+  console.log('Categoria criada:', categoria.name)
 
-  // Criar categoria de canecas
   const categoriaCanecas = await prisma.category.upsert({
     where: { slug: 'canecas' },
     update: {},
@@ -29,9 +26,8 @@ async function main() {
     },
   })
 
-  console.log('✅ Categoria criada:', categoriaCanecas.name)
+  console.log('Categoria criada:', categoriaCanecas.name)
 
-  // Criar produto de exemplo
   const produto = await prisma.product.upsert({
     where: { slug: 'miniatura-fusca-exemplo' },
     update: {},
@@ -58,17 +54,15 @@ async function main() {
     },
   })
 
-  console.log('✅ Produto de exemplo criado:', produto.name)
-
-  console.log('🎉 Seed concluído com sucesso!')
+  console.log('Produto de exemplo criado:', produto.name)
+  console.log('Seed concluído com sucesso!')
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Erro no seed:', e)
+    console.error('Erro no seed:', e)
     process.exit(1)
   })
   .finally(async () => {
     await prisma.$disconnect()
   })
-

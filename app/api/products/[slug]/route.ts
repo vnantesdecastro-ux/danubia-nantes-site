@@ -1,64 +1,33 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db-simple'
+import { prisma } from '@/lib/prisma'
+import { formatProduct, stringifyProductImages } from '@/lib/format'
+import { requireAdmin } from '@/lib/auth-server'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 16+ usa Promise para params
-    const { slug: slugParam } = await params
-    
-    // Decodificar o slug caso tenha sido codificado
-    const decodedSlug = decodeURIComponent(slugParam)
-    
-    console.log('Buscando produto com slug:', decodedSlug)
-    
-    // Buscar produto por slug (case-insensitive)
-    const product = await db.get(
-      'SELECT * FROM products WHERE LOWER(TRIM(slug)) = LOWER(TRIM(?)) AND "isActive" = 1', 
-      [decodedSlug]
-    )
+    const { slug } = await params
+    const decodedSlug = decodeURIComponent(slug)
+
+    const product = await prisma.product.findFirst({
+      where: {
+        slug: decodedSlug,
+        isActive: true,
+      },
+    })
 
     if (!product) {
-      console.log('Produto não encontrado com slug:', decodedSlug)
-      return NextResponse.json(
-        { error: 'Produto não encontrado' },
-        { status: 404 }
-      )
-    }
-    
-    console.log('Produto encontrado:', product.name)
-
-    // Parse images
-    let images = []
-    try {
-      if (product.images && typeof product.images === 'string' && product.images.trim() !== '') {
-        images = JSON.parse(product.images)
-      } else if (Array.isArray(product.images)) {
-        images = product.images
-      }
-    } catch (e) {
-      images = []
+      return NextResponse.json({ error: 'Produto não encontrado' }, { status: 404 })
     }
 
-    const formattedProduct = {
-      ...product,
-      images: images,
-      isActive: product.isActive === 1,
-      featured: product.featured === 1,
-      trackQuantity: product.trackQuantity === 1,
-    }
-
-    return NextResponse.json(formattedProduct)
+    return NextResponse.json(formatProduct(product))
   } catch (error: any) {
     console.error('Error fetching product:', error)
-    return NextResponse.json(
-      { error: 'Erro ao buscar produto' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao buscar produto' }, { status: 500 })
   }
 }
 
@@ -67,51 +36,43 @@ export async function PUT(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 16+ usa Promise para params
-    const { slug: slugParam } = await params
-    
+    const { error } = await requireAdmin(request)
+    if (error) return error
+
+    const { slug } = await params
     const body = await request.json()
 
-    await db.run(
-      `UPDATE products SET
-        name = ?, slug = ?, description = ?, price = ?, "comparePrice" = ?,
-        sku = ?, quantity = ?, "trackQuantity" = ?, weight = ?, length = ?,
-        width = ?, height = ?, images = ?, "categoryId" = ?, featured = ?,
-        "isActive" = ?, "updatedAt" = datetime('now')
-      WHERE slug = ?`,
-      [
-        body.name,
-        body.slug,
-        body.description,
-        body.price,
-        body.comparePrice || null,
-        body.sku || null,
-        body.quantity !== undefined ? parseInt(body.quantity) : undefined,
-        body.trackQuantity !== false ? 1 : 0,
-        body.weight || null,
-        body.length || null,
-        body.width || null,
-        body.height || null,
-        typeof body.images === 'string' ? body.images : JSON.stringify(body.images || []),
-        body.categoryId || null,
-        body.featured ? 1 : 0,
-        body.isActive !== false ? 1 : 0,
-        slugParam,
-      ]
-    )
+    const existing = await prisma.product.findFirst({ where: { slug } })
+    if (!existing) {
+      return NextResponse.json({ error: 'Produto não encontrado' }, { status: 404 })
+    }
 
-    const product = await db.get('SELECT * FROM products WHERE slug = ?', [slugParam])
-
-    return NextResponse.json({
-      ...product,
-      images: product.images ? JSON.parse(product.images) : [],
+    const product = await prisma.product.update({
+      where: { id: existing.id },
+      data: {
+        name: body.name,
+        slug: body.slug || existing.slug,
+        description: body.description,
+        price: Number(body.price),
+        comparePrice: body.comparePrice ? Number(body.comparePrice) : null,
+        sku: body.sku || null,
+        quantity: body.quantity !== undefined ? parseInt(body.quantity, 10) : existing.quantity,
+        trackQuantity: body.trackQuantity !== false,
+        weight: body.weight ? Number(body.weight) : null,
+        length: body.length ? Number(body.length) : null,
+        width: body.width ? Number(body.width) : null,
+        height: body.height ? Number(body.height) : null,
+        images: stringifyProductImages(body.images),
+        categoryId: body.categoryId || null,
+        featured: Boolean(body.featured),
+        isActive: body.isActive !== false,
+      },
     })
+
+    return NextResponse.json(formatProduct(product))
   } catch (error: any) {
     console.error('Error updating product:', error)
-    return NextResponse.json(
-      { error: 'Erro ao atualizar produto' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao atualizar produto' }, { status: 500 })
   }
 }
 
@@ -120,17 +81,23 @@ export async function DELETE(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Next.js 16+ usa Promise para params
-    const { slug: slugParam } = await params
-    
-    await db.run('UPDATE products SET "isActive" = 0, "updatedAt" = datetime(\'now\') WHERE slug = ?', [slugParam])
+    const { error } = await requireAdmin(request)
+    if (error) return error
+
+    const { slug } = await params
+    const existing = await prisma.product.findFirst({ where: { slug } })
+    if (!existing) {
+      return NextResponse.json({ error: 'Produto não encontrado' }, { status: 404 })
+    }
+
+    await prisma.product.update({
+      where: { id: existing.id },
+      data: { isActive: false },
+    })
 
     return NextResponse.json({ message: 'Produto removido' })
   } catch (error: any) {
     console.error('Error deleting product:', error)
-    return NextResponse.json(
-      { error: 'Erro ao remover produto' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao remover produto' }, { status: 500 })
   }
 }

@@ -11,8 +11,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Danúbia Nantes Personalizados | Miniaturas e Canecas",
-  description: "Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas. Produtos únicos com qualidade e cuidado especial.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: {
+    default: "Danúbia Nantes Personalizados | Miniaturas e Canecas",
+    template: "%s | Danúbia Nantes Personalizados",
+  },
+  description:
+    "Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas. Produtos únicos com qualidade e cuidado especial.",
+  openGraph: {
+    title: "Danúbia Nantes Personalizados",
+    description: "Miniaturas de carros e canecas personalizadas.",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/logo.svg", width: 64, height: 64, alt: "Danúbia Nantes Personalizados" }],
+  },
+  icons: {
+    icon: "/logo.svg",
+  },
 };
 
 export const viewport = {

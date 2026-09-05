@@ -7,6 +7,7 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
 import { useCartStore } from '@/store/cart-store'
+import { parseProductImages } from '@/lib/format'
 
 interface Product {
   id: string
@@ -95,16 +96,7 @@ export default function ProductDetailPage() {
   const handleAddToCart = () => {
     if (!product) return
 
-    let images: string[] = []
-    if (typeof product.images === 'string') {
-      try {
-        images = JSON.parse(product.images)
-      } catch (e) {
-        images = []
-      }
-    } else if (Array.isArray(product.images)) {
-      images = product.images
-    }
+    const images = parseProductImages(product.images)
     
     addItem({
       id: product.id,
@@ -139,16 +131,7 @@ export default function ProductDetailPage() {
     )
   }
 
-  let images: string[] = []
-  if (typeof product.images === 'string') {
-    try {
-      images = JSON.parse(product.images)
-    } catch (e) {
-      images = []
-    }
-  } else if (Array.isArray(product.images)) {
-    images = product.images
-  }
+  const images = parseProductImages(product.images)
   
   const hasDiscount = product.comparePrice && product.comparePrice > product.price
 

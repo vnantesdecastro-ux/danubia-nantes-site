@@ -2,30 +2,19 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 export const dynamic = 'force-dynamic'
-export const runtime = 'nodejs'
 
 export async function GET() {
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
+
   try {
-    // Testar busca de usuário
-    const user = await prisma.user.findFirst()
-    
-    return NextResponse.json({ 
-      status: 'ok',
-      message: 'Prisma funcionando',
-      userFound: !!user,
-      userEmail: user?.email || null
-    })
+    await prisma.user.findFirst({ select: { id: true } })
+    return NextResponse.json({ status: 'ok', message: 'Prisma funcionando' })
   } catch (error: any) {
-    console.error('Erro no teste do banco:', error)
-    return NextResponse.json({ 
-      status: 'error',
-      message: 'Erro ao conectar com Prisma',
-      error: error.message,
-      stack: error.stack?.substring(0, 500)
-    }, { status: 500 })
+    return NextResponse.json(
+      { status: 'error', message: 'Erro ao conectar com Prisma', error: error.message },
+      { status: 500 }
+    )
   }
 }
-
-
-
-

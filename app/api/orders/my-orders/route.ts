@@ -1,80 +1,35 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db-simple'
-import { jwtVerify } from 'jose'
+import { prisma } from '@/lib/prisma'
+import { parseProductImages } from '@/lib/format'
+import { requireAuth } from '@/lib/auth-server'
 
 export const dynamic = 'force-dynamic'
 
-const SECRET = new TextEncoder().encode(
-  process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'default-secret-key-change-in-production'
-)
-
-async function getUserIdFromToken(request: Request): Promise<string | null> {
-  try {
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return null
-    }
-
-    const token = authHeader.substring(7)
-    const { payload } = await jwtVerify(token, SECRET)
-    return (payload.userId as string) || null
-  } catch {
-    return null
-  }
-}
-
 export async function GET(request: Request) {
   try {
-    const userId = await getUserIdFromToken(request)
+    const { user, error } = await requireAuth(request)
+    if (error || !user) return error
 
-    if (!userId) {
-      return NextResponse.json(
-        { error: 'Não autenticado' },
-        { status: 401 }
-      )
-    }
+    const orders = await prisma.order.findMany({
+      where: { userId: user.id },
+      include: {
+        address: true,
+        items: { include: { product: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    })
 
-    // Buscar pedidos do usuário
-    const orders = await db.all(
-      `SELECT o.*, a.*
-       FROM orders o
-       LEFT JOIN addresses a ON o."addressId" = a.id
-       WHERE o."userId" = ?
-       ORDER BY o."createdAt" DESC`,
-      [userId]
-    )
-
-    // Buscar itens para cada pedido
-    for (const order of orders) {
-      const items = await db.all(
-        `SELECT oi.*, p.name, p.images, p.slug
-         FROM "orderItems" oi
-         LEFT JOIN products p ON oi."productId" = p.id
-         WHERE oi."orderId" = ?
-         ORDER BY oi."createdAt"`,
-        [order.id]
-      )
-      
-      order.items = items.map((item: any) => {
-        let images = []
-        try {
-          if (item.images && typeof item.images === 'string' && item.images.trim() !== '') {
-            images = JSON.parse(item.images)
-          } else if (Array.isArray(item.images)) {
-            images = item.images
-          }
-        } catch (e) {
-          images = []
-        }
-        
-        return {
+    return NextResponse.json(
+      orders.map((order) => ({
+        ...order,
+        items: order.items.map((item) => ({
           ...item,
-          images,
-        }
-      })
-    }
-
-    return NextResponse.json(orders)
+          name: item.product.name,
+          slug: item.product.slug,
+          images: parseProductImages(item.product.images),
+        })),
+      }))
+    )
   } catch (error: any) {
     console.error('Error fetching orders:', error)
     return NextResponse.json(
@@ -83,7 +38,3 @@ export async function GET(request: Request) {
     )
   }
 }
-
-
-
-

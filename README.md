@@ -1,171 +1,88 @@
-# 🚗 Danúbia Nantes Personalizados - Site de Vendas
+# Danúbia Nantes Personalizados
 
-Site de vendas completo para miniaturas de carros (Fuscas, Kombis) e canecas personalizadas.
+Loja online de miniaturas de carros e canecas personalizadas.
 
-## ✨ Funcionalidades
+## Stack
 
-### 🛍️ Área Pública
-- ✅ Catálogo de produtos
-- ✅ Busca de produtos
-- ✅ Detalhes do produto
-- ✅ Carrinho de compras
-- ✅ Checkout completo
-- ✅ Cálculo de frete (Correios)
-- ✅ Registro e login de usuários
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- Prisma: SQLite no computador, Postgres (Neon) na Vercel
+- JWT (`jose`) para login de cliente e admin
+- Mercado Pago, Correios, Nodemailer, Zustand
 
-### 👨‍💼 Área Administrativa
-- ✅ CRUD completo de produtos (Adicionar, Editar, Remover)
-- ✅ Gestão financeira completa
-- ✅ Gerenciamento de pedidos
-- ✅ Controle de estoque
-- ✅ Acesso restrito por email (apenas admin)
+## Como rodar
 
-### 💳 Pagamentos
-- ✅ PIX
-- ✅ Cartão de crédito/débito (Mercado Pago)
-
-### 📦 Entrega
-- ✅ Cálculo automático de frete (Correios)
-- ✅ Rastreamento de pedidos
-- ✅ Notificações automáticas
-
-### 🔔 Notificações
-- ✅ WhatsApp para admin quando há nova compra
-- ✅ Email e WhatsApp para cliente quando pedido é enviado (com código de rastreamento)
-
-## 🚀 Tecnologias
-
-- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS
-- **Backend:** Next.js API Routes
-- **Banco de Dados:** PostgreSQL com Prisma ORM
-- **Autenticação:** NextAuth.js
-- **Pagamentos:** Mercado Pago
-- **Frete:** API Correios
-- **Notificações:** WhatsApp API, Nodemailer
-- **Estado:** Zustand
-
-## 📋 Pré-requisitos
-
-- Node.js 18+ 
-- PostgreSQL
-- Conta no Mercado Pago
-- Acesso à API dos Correios
-- API WhatsApp (ou WhatsApp Business)
-
-## 🛠️ Instalação
-
-1. **Clone o repositório e instale as dependências:**
 ```bash
 npm install
-```
-
-2. **Configure as variáveis de ambiente:**
-Copie o arquivo `.env.example` para `.env` e preencha com suas credenciais:
-
-```env
-DATABASE_URL="postgresql://usuario:senha@localhost:5432/danubia_nantes"
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="seu-secret-aqui"
-ADMIN_EMAIL="seu-email@admin.com"
-MERCADOPAGO_ACCESS_TOKEN="seu-token"
-MERCADOPAGO_PUBLIC_KEY="sua-chave-publica"
-WHATSAPP_ADMIN_PHONE="5511999999999"
-# ... outras variáveis
-```
-
-3. **Configure o banco de dados:**
-```bash
+cp .env.example .env
 npx prisma generate
-npx prisma migrate dev
-```
-
-4. **Crie um usuário admin:**
-Execute o script de seed (criar depois) ou crie manualmente no banco.
-
-5. **Inicie o servidor de desenvolvimento:**
-```bash
+npm run db:sync
 npm run dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000)
+Crie o primeiro admin com `npx tsx scripts/create-admin.ts <senha>`, depois acesse `/login` → “Sou administrador”.
 
-## 📁 Estrutura do Projeto
+## O que o site cobre
 
-```
-danubia-nantes-site/
-├── app/
-│   ├── api/              # API Routes
-│   │   ├── products/     # CRUD de produtos
-│   │   ├── orders/       # Gestão de pedidos
-│   │   ├── shipping/     # Cálculo de frete
-│   │   └── payment/      # Pagamentos
-│   ├── admin/            # Área administrativa
-│   ├── produtos/         # Páginas públicas de produtos
-│   ├── carrinho/         # Carrinho de compras
-│   └── checkout/         # Checkout
-├── components/           # Componentes React
-├── lib/                  # Utilitários e configurações
-├── store/                # Zustand stores
-└── prisma/               # Schema do banco de dados
-```
+- Catálogo, carrinho, checkout, PIX/cartão (Mercado Pago)
+- Área do cliente, recuperação de senha, login Google
+- Painel admin: produtos, pedidos, financeiro, rastreio
+- Páginas Sobre, Contato, termos e 404
+- Upload de imagens: pasta `public/uploads` no computador; **Vercel Blob** em produção (`BLOB_READ_WRITE_TOKEN`)
 
-## 🔐 Autenticação
+## Atualizar o site no ar (Vercel)
 
-O acesso à área administrativa é restrito ao email configurado em `ADMIN_EMAIL` no arquivo `.env`.
+O domínio **https://danubiapersonalizados.com.br** é a Vercel. SQLite em arquivo **não guarda** pedidos nem contas de forma permanente lá. O build já troca o Prisma para Postgres quando `DATABASE_URL` começa com `postgres`.
 
-Para criar um usuário admin:
-1. Registre-se normalmente no site
-2. No banco de dados, atualize o campo `isAdmin` para `true` no seu usuário
-3. OU use o email configurado em `ADMIN_EMAIL`
+### 1. Banco Postgres (uma vez)
 
-## 📦 Próximos Passos
+No painel da Vercel: projeto → **Storage** → **Create Database** → **Neon** / Postgres.
 
-### Implementações Pendentes:
+A variável `DATABASE_URL` passa a ser a URL `postgresql://...` (não use mais `file:./prisma/dev.db` em Production).
 
-1. **Sistema de Autenticação Completo**
-   - [ ] Página de login/registro
-   - [ ] Proteção de rotas admin
-   - [ ] Recuperação de senha
+No primeiro deploy o script `prod-db-sync` cria as tabelas. Depois recadastre os produtos no admin (o catálogo antigo do SQLite da Vercel não migra sozinho).
 
-2. **Checkout Completo**
-   - [ ] Formulário de checkout
-   - [ ] Integração com Mercado Pago
-   - [ ] Processamento de PIX
+### 2. Variáveis de ambiente
 
-3. **Área Admin**
-   - [ ] Dashboard com estatísticas
-   - [ ] CRUD de produtos (interface)
-   - [ ] Gestão de pedidos
-   - [ ] Relatórios financeiros
+Em **Settings → Environment Variables**, Production:
 
-4. **Notificações**
-   - [ ] Integração WhatsApp API
-   - [ ] Templates de email
-   - [ ] Webhook para status de pagamento
+- `DATABASE_URL` — URL do Neon/Postgres
+- `NEXTAUTH_SECRET` e/ou `JWT_SECRET` — texto longo e aleatório
+- `NEXTAUTH_URL` e `NEXT_PUBLIC_SITE_URL` — `https://danubiapersonalizados.com.br`
+- `ADMIN_EMAIL`
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_ID` — o mesmo Client ID
+- `MERCADOPAGO_ACCESS_TOKEN`
+- e-mail (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`)
+- `BLOB_READ_WRITE_TOKEN` — Vercel → Storage → Blob
 
-5. **Melhorias**
-   - [ ] Upload de imagens
-   - [ ] SEO otimizado
-   - [ ] Página de rastreamento
-   - [ ] Área do cliente
+### 3. Google Cloud
 
-## 📝 Scripts Disponíveis
+No Client ID OAuth, em **Origens JavaScript autorizadas**:
+
+- `http://localhost:3000`
+- `https://danubiapersonalizados.com.br`
+- `https://www.danubiapersonalizados.com.br` (se usar www)
+
+Não precisa de Client Secret para o botão “Entrar com Google”.
+
+### 4. Subir o código
+
+Se o projeto na Vercel está ligado ao GitHub:
+
+1. Envie este código para a mesma branch que a Vercel usa (em geral `main`)
+2. Espere o deploy em **Vercel → Deployments** ficar Ready
+3. Teste `https://danubiapersonalizados.com.br/login`
+
+Pela pasta local, depois de instalar o [Git](https://git-scm.com/download/win) e o [Vercel CLI](https://vercel.com/docs/cli):
 
 ```bash
-npm run dev      # Inicia servidor de desenvolvimento
-npm run build    # Cria build de produção
-npm run start    # Inicia servidor de produção
-npm run lint     # Executa ESLint
+npx vercel login
+npx vercel --prod
 ```
 
-## 🤝 Contribuindo
+`npx vercel --prod` pergunta o time/projeto na primeira vez; escolha o projeto que já aponta para danubiapersonalizados.com.br.
 
-Este é um projeto privado, mas sugestões são bem-vindas!
+## Variáveis
 
-## 📄 Licença
+Veja `.env.example`. Em produção, `NEXTAUTH_SECRET` (ou `JWT_SECRET`) é obrigatório.
 
-Proprietário - Danúbia Nantes Personalizados
-
----
-
-**Desenvolvido com ❤️ para Danúbia Nantes Personalizados**
+Não versione arquivos `CREDENCIAIS*.txt`.

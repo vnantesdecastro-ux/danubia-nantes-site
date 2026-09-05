@@ -1,106 +1,83 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import { SignJWT } from 'jose'
+import { OAuth2Client } from 'google-auth-library'
 import { randomUUID } from 'crypto'
+import { prisma } from '@/lib/prisma'
+import { setAuthCookie, signUserToken, toPublicUser } from '@/lib/auth-server'
 
 export const dynamic = 'force-dynamic'
-
-const SECRET = new TextEncoder().encode(
-  process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'default-secret-key-change-in-production'
-)
+export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
   try {
-    const { email, name, picture, googleId } = await request.json()
+    const { credential } = await request.json()
+    const clientId =
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+      process.env.GOOGLE_CLIENT_ID ||
+      ''
 
-    if (!email) {
-      return NextResponse.json(
-        { error: 'Email é obrigatório' },
-        { status: 400 }
-      )
+    if (!credential) {
+      return NextResponse.json({ error: 'Token do Google é obrigatório' }, { status: 400 })
     }
 
-    const emailLower = email.toLowerCase()
+    if (!clientId) {
+      return NextResponse.json({ error: 'Login Google não configurado' }, { status: 503 })
+    }
 
-    // Verificar se usuário já existe
-    let user = await prisma.user.findUnique({
-      where: { email: emailLower },
+    const ticket = await new OAuth2Client(clientId).verifyIdToken({
+      idToken: credential,
+      audience: clientId,
     })
+    const payload = ticket.getPayload()
+
+    if (!payload?.email) {
+      return NextResponse.json({ error: 'Token do Google inválido' }, { status: 401 })
+    }
+
+    const emailLower = payload.email.toLowerCase()
+    let user = await prisma.user.findUnique({ where: { email: emailLower } })
 
     if (!user) {
-      // Criar novo usuário automaticamente
       user = await prisma.user.create({
         data: {
           id: randomUUID(),
           email: emailLower,
-          name: name || null,
+          name: payload.name || null,
           password: null,
-          image: picture || null,
+          image: payload.picture || null,
           isAdmin: false,
           emailVerified: new Date(),
         },
       })
     } else {
-      // Atualizar dados do Google se necessário
       user = await prisma.user.update({
         where: { email: emailLower },
         data: {
-          name: name || user.name,
-          image: picture || user.image,
+          name: payload.name || user.name,
+          image: payload.picture || user.image,
           emailVerified: new Date(),
         },
       })
     }
 
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Erro ao criar/buscar usuário' },
-        { status: 500 }
-      )
-    }
+    const publicUser = toPublicUser(user)
+    const token = await signUserToken(publicUser, '30d')
+    await setAuthCookie(token, 60 * 60 * 24 * 30)
 
-    // Verificar se é admin (baseado no ADMIN_EMAIL
-    const adminEmails = (process.env.ADMIN_EMAIL || '').split(',').map(e => e.trim().toLowerCase())
-    const isAdmin = adminEmails.includes(emailLower) || user.isAdmin === true
-
-    // Criar token JWT
-    const token = await new SignJWT({
-      userId: user.id,
-      email: user.email,
-      isAdmin: isAdmin,
-    })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setIssuedAt()
-      .setExpirationTime('30d')
-      .sign(SECRET)
-
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        image: user.image,
-        isAdmin: isAdmin,
-      },
-      token,
-    })
+    return NextResponse.json({ user: publicUser, token })
   } catch (error: any) {
     console.error('Error in Google auth:', error)
-    console.error('Error stack:', error.stack)
-    console.error('Error name:', error.name)
-    
-    // Retornar mais detalhes em desenvolvimento
-    const errorDetails = process.env.NODE_ENV === 'development' 
-      ? { message: error.message, stack: error.stack, name: error.name }
-      : { message: error.message }
-    
+    const message = String(error?.message || '')
+    const invalidToken =
+      /invalid token|wrong number of segments|token used too (early|late)|invalid signature|audience/i.test(
+        message
+      )
+
     return NextResponse.json(
-      { 
-        error: 'Erro ao autenticar com Google', 
-        details: errorDetails 
+      {
+        error: invalidToken ? 'Token do Google inválido' : 'Erro ao autenticar com Google',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined,
       },
-      { status: 500 }
+      { status: invalidToken ? 401 : 500 }
     )
   }
 }
-

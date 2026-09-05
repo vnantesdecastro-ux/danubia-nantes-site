@@ -12,6 +12,7 @@ interface ShippingOption {
   nome: string
   valor: number
   prazo: number
+  estimativa?: boolean
 }
 
 export default function CheckoutPage() {
@@ -123,7 +124,7 @@ export default function CheckoutPage() {
 
         if (opcoes.length > 0) {
           setSelectedShipping(opcoes[0])
-          toast.success('Frete calculado automaticamente!')
+          toast.success(data.aviso ? 'Frete estimado (Correios indisponível)' : 'Frete calculado automaticamente!')
         }
       }
     } catch (error: any) {
@@ -528,6 +529,7 @@ export default function CheckoutPage() {
                           <p className="font-semibold text-gray-900">{option.nome}</p>
                           <p className="text-sm text-gray-600">
                             Entrega em até {option.prazo} dias úteis
+                            {option.estimativa ? ' (estimativa)' : ''}
                           </p>
                         </div>
                       </div>

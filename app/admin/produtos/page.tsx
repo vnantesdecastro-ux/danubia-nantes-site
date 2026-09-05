@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
+import { parseProductImages } from '@/lib/format'
 
 interface Product {
   id: string
@@ -13,7 +14,7 @@ interface Product {
   price: number
   quantity: number
   isActive: boolean
-  images: string
+  images: string | string[]
 }
 
 export default function AdminProductsPage() {
@@ -184,17 +185,7 @@ export default function AdminProductsPage() {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {products.map((product) => {
-                  let images = []
-                  try {
-                    if (product.images && typeof product.images === 'string' && product.images.trim() !== '') {
-                      images = JSON.parse(product.images)
-                    } else if (Array.isArray(product.images)) {
-                      images = product.images
-                    }
-                  } catch (e) {
-                    // Se não conseguir fazer parse, deixa vazio
-                    images = []
-                  }
+                  const images = parseProductImages(product.images)
                   return (
                     <tr key={product.id}>
                       <td className="px-6 py-4 whitespace-nowrap">

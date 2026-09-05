@@ -1,15 +1,13 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
+// No computador este provider fica sqlite. Na Vercel, se DATABASE_URL for
+// Postgres, scripts/prepare-prisma.js gera prisma/schema.generated.prisma.
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
-// Modelos de Autenticação
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
@@ -21,12 +19,12 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
-  addresses     Address[]
-  orders        Order[]
-  accounts      Account[]
-  sessions      Session[]
-  
+
+  addresses Address[]
+  orders    Order[]
+  accounts  Account[]
+  sessions  Session[]
+
   @@map("users")
 }
 
@@ -69,7 +67,6 @@ model VerificationToken {
   @@map("verification_tokens")
 }
 
-// Categorias de Produtos
 model Category {
   id          String    @id @default(cuid())
   name        String
@@ -78,63 +75,63 @@ model Category {
   image       String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  
-  products    Product[]
-  
+
+  products Product[]
+
   @@map("categories")
 }
 
-// Produtos
 model Product {
-  id            String    @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
-  slug          String    @unique
+  slug          String   @unique
   description   String
   price         Float
-  comparePrice  Float?    // Preço original (para mostrar desconto)
-  sku           String?   @unique
+  comparePrice  Float?
+  sku           String?  @unique
   barcode       String?
-  trackQuantity Boolean   @default(true)
-  quantity      Int       @default(0)
-  isActive      Boolean   @default(true)
-  featured      Boolean   @default(false)
-  weight        Float?    // Peso em kg (para cálculo de frete)
-  length        Float?    // Dimensões em cm
+  trackQuantity Boolean  @default(true)
+  quantity      Int      @default(0)
+  isActive      Boolean  @default(true)
+  featured      Boolean  @default(false)
+  weight        Float?
+  length        Float?
   width         Float?
   height        Float?
-  images        String    // JSON string com array de URLs das imagens
+  images        String
   categoryId    String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  category      Category? @relation(fields: [categoryId], references: [id])
-  orderItems    OrderItem[]
-  cartItems     CartItem[]
-  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category   Category?   @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+
   @@map("products")
 }
 
-// Carrinho de Compras (para usuários logados)
 model CartItem {
   id        String   @id @default(cuid())
-  userId    String   // Se null, é carrinho de sessão
-  sessionId String?  // Para usuários não logados
+  userId    String
+  sessionId String?
   productId String
   quantity  Int      @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@unique([userId, productId])
   @@map("cart_items")
 }
 
-// Endereços dos Usuários
 model Address {
   id           String   @id @default(cuid())
-  userId       String
-  label        String   // Casa, Trabalho, etc.
+  userId       String?
+  name         String?
+  email        String?
+  phone        String?
+  label        String   @default("Entrega")
   street       String
   number       String
   complement   String?
@@ -145,70 +142,73 @@ model Address {
   isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orders       Order[]
-  
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
   @@map("addresses")
 }
 
-// Pedidos
 model Order {
-  id               String      @id @default(cuid())
-  userId           String?
-  orderNumber      String      @unique // Número único do pedido
-  status           OrderStatus @default(PENDING)
-  paymentMethod    String      // pix, credit_card, debit_card
-  paymentStatus    String      @default("pending") // pending, paid, cancelled, refunded
-  subtotal         Float
-  shipping         Float
-  total            Float
-  shippingMethod   String?     // correios
-  trackingCode     String?     // Código de rastreamento
-  notes            String?
-  addressId        String
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-  
-  user             User?       @relation(fields: [userId], references: [id])
-  address          Address     @relation(fields: [addressId], references: [id])
-  items            OrderItem[]
-  
+  id             String      @id @default(cuid())
+  userId         String?
+  orderNumber    String      @unique
+  status         OrderStatus @default(PENDING)
+  paymentMethod  String
+  paymentStatus  String      @default("pending")
+  paymentId      String?
+  customerName   String?
+  customerEmail  String?
+  customerPhone  String?
+  subtotal       Float
+  shipping       Float
+  total          Float
+  shippingMethod String?
+  trackingCode   String?
+  notes          String?
+  addressId      String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user    User?       @relation(fields: [userId], references: [id])
+  address Address     @relation(fields: [addressId], references: [id])
+  items   OrderItem[]
+
   @@map("orders")
 }
 
 enum OrderStatus {
   PENDING
   CONFIRMED
+  PAID
   PROCESSING
   SHIPPED
   DELIVERED
   CANCELLED
 }
 
-// Itens do Pedido
 model OrderItem {
   id        String   @id @default(cuid())
   orderId   String
   productId String
   quantity  Int
-  price     Float    // Preço no momento da compra
+  price     Float
   subtotal  Float
   createdAt DateTime @default(now())
-  
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id])
-  
-  @@map("order_items")
+  updatedAt DateTime @default(now()) @updatedAt
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("orderItems")
 }
 
-// Configurações do Sistema
 model Settings {
   id        String   @id @default(cuid())
   key       String   @unique
   value     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   @@map("settings")
 }
