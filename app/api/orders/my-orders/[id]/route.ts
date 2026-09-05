@@ -8,10 +8,11 @@ export const dynamic = 'force-dynamic'
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
-) {
+): Promise<Response> {
   try {
-    const { user, error } = await requireAuth(request)
-    if (error || !user) return error
+    const auth = await requireAuth(request)
+    if (auth.error) return auth.error
+    const user = auth.user
 
     const { id } = await params
     const order = await prisma.order.findFirst({

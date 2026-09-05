@@ -105,27 +105,30 @@ export async function getAuthUser(request?: Request): Promise<PublicUser | null>
   }
 }
 
-export async function requireAuth(request: Request) {
+type AuthSuccess = { user: PublicUser; error: null }
+type AuthFailure = { user: null; error: NextResponse }
+
+export async function requireAuth(request: Request): Promise<AuthSuccess | AuthFailure> {
   const user = await getAuthUser(request)
   if (!user) {
     return {
-      user: null as PublicUser | null,
+      user: null,
       error: NextResponse.json({ error: 'Não autenticado' }, { status: 401 }),
     }
   }
   return { user, error: null }
 }
 
-export async function requireAdmin(request: Request) {
-  const { user, error } = await requireAuth(request)
-  if (error || !user) {
-    return { user: null as PublicUser | null, error: error! }
+export async function requireAdmin(request: Request): Promise<AuthSuccess | AuthFailure> {
+  const result = await requireAuth(request)
+  if (result.error) {
+    return result
   }
-  if (!user.isAdmin) {
+  if (!result.user.isAdmin) {
     return {
-      user: null as PublicUser | null,
+      user: null,
       error: NextResponse.json({ error: 'Não autorizado' }, { status: 403 }),
     }
   }
-  return { user, error: null }
+  return { user: result.user, error: null }
 }

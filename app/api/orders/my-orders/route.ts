@@ -5,10 +5,11 @@ import { requireAuth } from '@/lib/auth-server'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(request: Request) {
+export async function GET(request: Request): Promise<Response> {
   try {
-    const { user, error } = await requireAuth(request)
-    if (error || !user) return error
+    const auth = await requireAuth(request)
+    if (auth.error) return auth.error
+    const user = auth.user
 
     const orders = await prisma.order.findMany({
       where: { userId: user.id },

@@ -58,7 +58,7 @@ function createPrismaClient() {
   }
 
   const adapter = createSqliteAdapter(resolveSqlitePath(url))
-  return new PrismaClient({ adapter, log })
+  return new PrismaClient({ adapter: adapter as never, log })
 }
 
 function getPrisma(): PrismaClient {
