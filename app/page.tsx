@@ -20,10 +20,10 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/produtos" className="btn-primary">
-                Ver a loja
+                Loja
               </Link>
-              <Link href="/sobre" className="btn-secondary">
-                Nossa história
+              <Link href="/login" className="btn-secondary">
+                Entrar
               </Link>
             </div>
           </div>

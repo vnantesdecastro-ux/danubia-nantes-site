@@ -149,6 +149,12 @@ export default function AdminPage() {
             >
               Financeiro
             </Link>
+            <Link
+              href="/admin/paginas"
+              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
+            >
+              Páginas
+            </Link>
           </div>
         </div>
       </nav>
@@ -208,6 +214,12 @@ export default function AdminPage() {
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Ver Pedidos
+            </Link>
+            <Link
+              href="/admin/paginas"
+              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Editar Sobre e Contato
             </Link>
           </div>
         </div>

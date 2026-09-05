@@ -1,12 +1,31 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 export default function ContatoPage() {
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' })
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || ''
+  const [page, setPage] = useState({
+    title: 'Contato',
+    subtitle: 'Dúvidas sobre um produto, encomenda personalizada ou status de pedido? Envie uma mensagem.',
+    whatsapp: '',
+  })
+
+  useEffect(() => {
+    fetch('/api/pages/contato')
+      .then((response) => response.json())
+      .then((data) => {
+        if (data?.title) {
+          setPage({
+            title: data.title,
+            subtitle: data.subtitle || '',
+            whatsapp: data.whatsapp || process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '',
+          })
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -30,20 +49,20 @@ export default function ContatoPage() {
     }
   }
 
+  const whatsapp = page.whatsapp || process.env.NEXT_PUBLIC_WHATSAPP_PHONE || ''
+
   return (
     <div className="container mx-auto px-4 py-12 max-w-3xl">
       <p className="text-xs uppercase tracking-[0.22em] text-[#9a3412]">Fale com a gente</p>
-      <h1 className="font-display text-4xl text-stone-900 mb-3 mt-2">Contato</h1>
-      <p className="text-gray-600 mb-8">
-        Dúvidas sobre um produto, encomenda personalizada ou status de pedido? Envie uma mensagem.
-      </p>
+      <h1 className="font-display text-4xl text-stone-900 mb-3 mt-2">{page.title}</h1>
+      {page.subtitle ? <p className="text-stone-600 mb-8">{page.subtitle}</p> : null}
 
       {whatsapp && (
         <a
           href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mb-8 inline-flex items-center rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700"
+          className="mb-8 inline-flex items-center rounded-full bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700"
         >
           Chamar no WhatsApp
         </a>
@@ -60,7 +79,7 @@ export default function ContatoPage() {
           aria-hidden="true"
         />
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Nome *</label>
+          <label className="block text-sm font-medium text-stone-700 mb-1">Nome *</label>
           <input
             required
             value={form.name}
@@ -69,7 +88,7 @@ export default function ContatoPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+          <label className="block text-sm font-medium text-stone-700 mb-1">Email *</label>
           <input
             type="email"
             required
@@ -79,7 +98,7 @@ export default function ContatoPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Mensagem *</label>
+          <label className="block text-sm font-medium text-stone-700 mb-1">Mensagem *</label>
           <textarea
             required
             rows={5}
@@ -88,11 +107,7 @@ export default function ContatoPage() {
             className="field"
           />
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn-primary w-full"
-        >
+        <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? 'Enviando...' : 'Enviar mensagem'}
         </button>
       </form>

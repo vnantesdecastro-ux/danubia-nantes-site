@@ -52,27 +52,25 @@ export default function Header() {
     window.location.href = '/'
   }
 
-  const navLinkClass =
-    'text-[13px] tracking-[0.14em] uppercase text-stone-600 hover:text-[#9a3412] transition-colors'
-
   return (
-    <header className="sticky top-0 z-50 border-b border-[#e4d9c8] bg-[#f4efe6]/90 backdrop-blur-md">
-      <div className="container mx-auto flex h-[4.25rem] items-center justify-between px-4">
+    <header className="sticky top-0 z-50 border-b border-[#e4d9c8] bg-[#f4efe6]/95 backdrop-blur-md">
+      <div className="container mx-auto flex h-[4.5rem] items-center gap-3 px-4">
         <Logo />
 
-        <nav className="hidden md:flex items-center gap-8">
-          <Link href="/produtos" className={navLinkClass}>
-            Loja
+        <Link href="/produtos" className="btn-primary !px-5 !py-2.5 text-sm sm:text-base">
+          Loja
+        </Link>
+        {user ? (
+          <Link href="/minha-conta" className="btn-secondary !px-5 !py-2.5 text-sm sm:text-base">
+            Conta
           </Link>
-          <Link href="/sobre" className={navLinkClass}>
-            Sobre
+        ) : (
+          <Link href="/login" className="btn-secondary !px-5 !py-2.5 text-sm sm:text-base">
+            Entrar
           </Link>
-          <Link href="/contato" className={navLinkClass}>
-            Contato
-          </Link>
-        </nav>
+        )}
 
-        <div className="flex items-center gap-1 sm:gap-3">
+        <div className="ml-auto flex items-center gap-1">
           <Link
             href="/carrinho"
             className="relative flex h-11 w-11 items-center justify-center rounded-full text-stone-700 hover:bg-white/70"
@@ -95,8 +93,8 @@ export default function Header() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex h-11 w-11 items-center justify-center rounded-full text-stone-700"
-            aria-label="Menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-stone-700"
+            aria-label="Mais opções"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (
@@ -106,61 +104,39 @@ export default function Header() {
               )}
             </svg>
           </button>
-
-          <div className="hidden md:flex items-center gap-4">
-            {user ? (
-              <>
-                <Link href="/minha-conta" className={navLinkClass}>
-                  Conta
-                </Link>
-                {user.isAdmin && (
-                  <Link href="/admin" className="btn-primary !px-4 !py-2 text-xs tracking-wide">
-                    Painel
-                  </Link>
-                )}
-                <button onClick={handleLogout} className={navLinkClass}>
-                  Sair
-                </button>
-              </>
-            ) : (
-              <Link href="/login" className="btn-primary !px-5 !py-2.5 text-sm">
-                Entrar
-              </Link>
-            )}
-          </div>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#e4d9c8] bg-[#f4efe6]">
-          <nav className="container mx-auto px-4 py-4 space-y-1">
-            <Link href="/produtos" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
+        <div className="border-t border-[#e4d9c8] bg-[#f4efe6]">
+          <nav className="container mx-auto px-4 py-3 space-y-1">
+            <Link href="/produtos" className="block py-3 text-base font-semibold" onClick={() => setMobileMenuOpen(false)}>
               Loja
             </Link>
-            <Link href="/sobre" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
-              Sobre
-            </Link>
-            <Link href="/contato" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
-              Contato
-            </Link>
             {user ? (
-              <>
-                <Link href="/minha-conta" className="block py-3 text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>
-                  Minha conta
-                </Link>
-                {user.isAdmin && (
-                  <Link href="/admin" className="block py-3 text-sm font-medium text-[#9a3412]" onClick={() => setMobileMenuOpen(false)}>
-                    Painel
-                  </Link>
-                )}
-                <button onClick={handleLogout} className="block py-3 text-sm font-medium">
-                  Sair
-                </button>
-              </>
+              <Link href="/minha-conta" className="block py-3 text-base font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                Minha conta
+              </Link>
             ) : (
-              <Link href="/login" className="block py-3 text-sm font-semibold text-[#9a3412]" onClick={() => setMobileMenuOpen(false)}>
+              <Link href="/login" className="block py-3 text-base font-semibold" onClick={() => setMobileMenuOpen(false)}>
                 Entrar
               </Link>
+            )}
+            <Link href="/sobre" className="block py-3 text-sm text-stone-600" onClick={() => setMobileMenuOpen(false)}>
+              Sobre
+            </Link>
+            <Link href="/contato" className="block py-3 text-sm text-stone-600" onClick={() => setMobileMenuOpen(false)}>
+              Contato
+            </Link>
+            {user?.isAdmin && (
+              <Link href="/admin" className="block py-3 text-sm font-medium text-[#9a3412]" onClick={() => setMobileMenuOpen(false)}>
+                Painel
+              </Link>
+            )}
+            {user && (
+              <button onClick={handleLogout} className="block py-3 text-sm text-stone-600">
+                Sair
+              </button>
             )}
           </nav>
         </div>

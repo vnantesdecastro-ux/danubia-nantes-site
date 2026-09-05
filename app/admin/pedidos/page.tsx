@@ -208,6 +208,12 @@ export default function AdminOrdersPage() {
             >
               Financeiro
             </Link>
+            <Link
+              href="/admin/paginas"
+              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
+            >
+              Páginas
+            </Link>
           </div>
         </div>
       </nav>
