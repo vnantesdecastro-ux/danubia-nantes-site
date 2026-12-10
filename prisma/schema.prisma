@@ -167,14 +167,73 @@ model Order {
   trackingCode   String?
   notes          String?
   addressId      String
+  couponId           String?
+  couponCode         String?
+  discountAmount     Float     @default(0)
+  commissionAmount   Float     @default(0)
+  commissionPaid     Boolean   @default(false)
+  commissionPaidAt   DateTime?
+  commissionPayoutId String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  user    User?       @relation(fields: [userId], references: [id])
-  address Address     @relation(fields: [addressId], references: [id])
-  items   OrderItem[]
+  user             User?             @relation(fields: [userId], references: [id])
+  address          Address           @relation(fields: [addressId], references: [id])
+  items            OrderItem[]
+  coupon           Coupon?           @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  commissionPayout CommissionPayout? @relation(fields: [commissionPayoutId], references: [id], onDelete: SetNull)
 
+  @@index([couponId])
+  @@index([commissionPayoutId])
   @@map("orders")
+}
+
+enum CommissionType {
+  FIXED_PER_UNIT
+  PERCENT
+}
+
+enum DiscountType {
+  NONE
+  FIXED
+  PERCENT
+}
+
+model Coupon {
+  id              String         @id @default(cuid())
+  code            String         @unique
+  influencerName  String
+  contact         String?
+  commissionType  CommissionType @default(FIXED_PER_UNIT)
+  commissionValue Float          @default(5)
+  discountType    DiscountType   @default(NONE)
+  discountValue   Float          @default(0)
+  active          Boolean        @default(true)
+  startsAt        DateTime?
+  expiresAt       DateTime?
+  maxUses         Int?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  orders  Order[]
+  payouts CommissionPayout[]
+
+  @@map("coupons")
+}
+
+model CommissionPayout {
+  id        String   @id @default(cuid())
+  couponId  String
+  amount    Float
+  note      String?
+  paidAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  coupon Coupon  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([couponId])
+  @@map("commission_payouts")
 }
 
 enum OrderStatus {

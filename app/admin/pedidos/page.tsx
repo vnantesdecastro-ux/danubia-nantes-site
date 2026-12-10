@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import AdminNav from '@/components/AdminNav'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
 
@@ -13,6 +14,10 @@ interface Order {
   total: number
   paymentMethod: string
   paymentStatus: string
+  couponCode?: string | null
+  discountAmount?: number
+  commissionAmount?: number
+  commissionPaid?: boolean
   trackingCode: string | null
   createdAt: string
   user: {
@@ -180,43 +185,7 @@ export default function AdminOrdersPage() {
         </div>
       </header>
 
-      {/* Menu Admin */}
-      <nav className="bg-white border-b">
-        <div className="container mx-auto px-4">
-          <div className="flex gap-6">
-            <Link
-              href="/admin"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/admin/produtos"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Produtos
-            </Link>
-            <Link
-              href="/admin/pedidos"
-              className="px-4 py-3 text-sm font-medium text-amber-600 border-b-2 border-amber-600"
-            >
-              Pedidos
-            </Link>
-            <Link
-              href="/admin/financeiro"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Financeiro
-            </Link>
-            <Link
-              href="/admin/paginas"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Páginas
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <AdminNav current="/admin/pedidos" />
 
       {/* Conteúdo */}
       <main className="container mx-auto px-4 py-8">
@@ -233,6 +202,14 @@ export default function AdminOrdersPage() {
                     <h3 className="text-lg font-semibold text-gray-900">
                       Pedido #{order.orderNumber}
                     </h3>
+                    {order.couponCode && (
+                      <p className="text-sm text-amber-800">
+                        Cupom {order.couponCode}
+                        {order.discountAmount ? ` · desconto ${formatPrice(order.discountAmount)}` : ''}
+                        {order.commissionAmount ? ` · comissão ${formatPrice(order.commissionAmount)}` : ''}
+                        {order.commissionPaid ? ' · comissão marcada como paga' : ''}
+                      </p>
+                    )}
                     <p className="text-sm text-gray-600">
                       {new Date(order.createdAt).toLocaleDateString('pt-BR', {
                         day: '2-digit',

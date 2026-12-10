@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseProductImages } from '@/lib/format'
 import { requireAuth } from '@/lib/auth-server'
+import { omitCommissionFields } from '@/lib/order-public'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,16 +28,18 @@ export async function GET(
       return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
     }
 
-    return NextResponse.json({
-      ...order,
-      items: order.items.map((item) => ({
-        ...item,
-        name: item.product.name,
-        slug: item.product.slug,
-        description: item.product.description,
-        images: parseProductImages(item.product.images),
-      })),
-    })
+    return NextResponse.json(
+      omitCommissionFields({
+        ...order,
+        items: order.items.map((item) => ({
+          ...item,
+          name: item.product.name,
+          slug: item.product.slug,
+          description: item.product.description,
+          images: parseProductImages(item.product.images),
+        })),
+      })
+    )
   } catch (error: any) {
     console.error('Error fetching order:', error)
     return NextResponse.json(

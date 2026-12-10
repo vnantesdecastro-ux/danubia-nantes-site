@@ -80,6 +80,9 @@ export function formatNewOrderWhatsAppMessage(orderData: {
   shipping: number
   total: number
   paymentMethod: string
+  discount?: number
+  couponCode?: string | null
+  commissionAmount?: number
 }) {
   const itemsText = orderData.items
     .map((item) => `• ${item.name} x${item.quantity} - R$ ${(item.price * item.quantity).toFixed(2)}`)
@@ -103,6 +106,7 @@ ${itemsText}
 💰 *Resumo:*
 Subtotal: R$ ${orderData.subtotal.toFixed(2)}
 Frete: R$ ${orderData.shipping.toFixed(2)}
+${orderData.discount ? `Desconto${orderData.couponCode ? ` (${orderData.couponCode})` : ''}: - R$ ${orderData.discount.toFixed(2)}\n` : ''}${orderData.couponCode ? `Cupom: ${orderData.couponCode}${orderData.commissionAmount ? ` — comissão R$ ${orderData.commissionAmount.toFixed(2)} (transferir por fora)` : ''}\n` : ''}
 *Total: R$ ${orderData.total.toFixed(2)}*
 
 💳 *Pagamento:* ${orderData.paymentMethod.toUpperCase()}

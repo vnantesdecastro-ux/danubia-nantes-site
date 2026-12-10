@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import { useCartStore } from '@/store/cart-store'
 import { formatPrice } from '@/lib/utils'
 import { getAuthToken } from '@/lib/auth-client'
+import CouponField, { type AppliedCoupon } from '@/components/CouponField'
 
 interface ShippingOption {
   codigo: string
@@ -39,6 +40,8 @@ export default function CheckoutPage() {
   const [selectedShipping, setSelectedShipping] = useState<ShippingOption | null>(null)
   const [paymentMethod, setPaymentMethod] = useState<'pix' | 'credit_card' | 'debit_card'>('pix')
   const [loadingCep, setLoadingCep] = useState(false)
+  const [couponReady, setCouponReady] = useState(false)
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null)
 
   useEffect(() => {
     setIsClient(true)
@@ -181,9 +184,11 @@ export default function CheckoutPage() {
     }
 
     try {
-      const subtotal = getTotal()
+      const cartSubtotal = getTotal()
+      const subtotal = coupon?.serverSubtotal ?? cartSubtotal
+      const discount = coupon?.discountAmount || 0
       const shipping = selectedShipping.valor
-      const total = subtotal + shipping
+      const total = Math.round((subtotal - discount + shipping) * 100) / 100
 
       const token = getAuthToken()
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
@@ -219,6 +224,7 @@ export default function CheckoutPage() {
           shippingMethod: selectedShipping.codigo,
           subtotal,
           total,
+          ...(couponReady ? { couponCode: coupon?.code || '' } : {}),
         }),
       })
 
@@ -326,9 +332,12 @@ export default function CheckoutPage() {
     )
   }
 
-  const subtotal = getTotal()
+  const cartSubtotal = getTotal()
+  const subtotal = coupon?.serverSubtotal ?? cartSubtotal
+  const discount = coupon?.discountAmount || 0
   const shipping = selectedShipping?.valor || 0
-  const total = subtotal + shipping
+  const total = Math.round((subtotal - discount + shipping) * 100) / 100
+  const priceAdjusted = coupon?.serverSubtotal != null && Math.abs(coupon.serverSubtotal - cartSubtotal) > 0.009
 
   return (
     <div className="container mx-auto px-4 py-4 sm:py-8">
@@ -390,7 +399,7 @@ export default function CheckoutPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   CEP *
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 min-[420px]:flex-row">
                   <input
                     type="text"
                     required
@@ -405,14 +414,14 @@ export default function CheckoutPage() {
                     }}
                     onBlur={handleCepBlur}
                     placeholder="00000-000"
-                    className="flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
                     disabled={loadingCep}
                   />
                   <button
                     type="button"
                     onClick={handleCalculateShipping}
                     disabled={calculatingShipping || formData.zipCode.replace(/\D/g, '').length !== 8}
-                    className="px-4 py-3 sm:py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed text-base whitespace-nowrap"
+                    className="shrink-0 px-4 py-3 sm:py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed text-base"
                   >
                     {calculatingShipping ? 'Calculando...' : 'Calcular Frete'}
                   </button>
@@ -618,6 +627,16 @@ export default function CheckoutPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-6">Resumo do Pedido</h2>
 
               {isClient && (
+                <CouponField
+                  items={items.map((item) => ({ id: item.id, quantity: item.quantity }))}
+                  onChange={({ ready, coupon: next }) => {
+                    setCouponReady(ready)
+                    setCoupon(next)
+                  }}
+                />
+              )}
+
+              {isClient && (
                 <>
                   <div className="space-y-4 mb-6">
                     {items.length > 0 ? (
@@ -643,6 +662,15 @@ export default function CheckoutPage() {
                       <span>Frete</span>
                       <span>{selectedShipping ? formatPrice(shipping) : 'Não calculado'}</span>
                     </div>
+                    {discount > 0 && (
+                      <div className="flex justify-between text-green-700">
+                        <span>Desconto</span>
+                        <span>- {formatPrice(discount)}</span>
+                      </div>
+                    )}
+                    {priceAdjusted && (
+                      <p className="text-xs text-gray-500">O subtotal foi conferido com os preços atuais dos produtos.</p>
+                    )}
                     <div className="flex justify-between text-lg font-bold text-gray-900 border-t pt-2">
                       <span>Total</span>
                       <span>{formatPrice(total)}</span>

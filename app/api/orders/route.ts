@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { prisma } from '@/lib/prisma'
@@ -6,6 +7,10 @@ import { parseProductImages } from '@/lib/format'
 import { getAuthUser } from '@/lib/auth-server'
 import { sendEmail, getNewOrderEmailTemplate } from '@/lib/email'
 import { sendWhatsAppMessage, formatNewOrderWhatsAppMessage } from '@/lib/whatsapp'
+import { fromCents } from '@/lib/coupon-math'
+import { CouponError, priceOrder } from '@/lib/coupons'
+import { REF_COOKIE } from '@/lib/ref-cookie'
+import { omitCommissionFields } from '@/lib/order-public'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,8 +36,6 @@ export async function POST(request: Request) {
       paymentMethod,
       shipping,
       shippingMethod,
-      total,
-      subtotal,
     } = body
 
     if (!items || items.length === 0) {
@@ -47,16 +50,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Método de pagamento é obrigatório' }, { status: 400 })
     }
 
-    if (typeof subtotal !== 'number' || typeof shipping !== 'number' || typeof total !== 'number') {
-      return NextResponse.json({ error: 'Valores inválidos' }, { status: 400 })
+    if (typeof shipping !== 'number' || !Number.isFinite(shipping) || shipping < 0) {
+      return NextResponse.json({ error: 'Valor de frete inválido' }, { status: 400 })
     }
 
     const authUser = await getAuthUser(request)
     const finalUserId = authUser?.id || userId || null
     const cleanZipCode = address.zipCode.toString().replace(/\D/g, '')
     const orderNumber = generateOrderNumber()
+    const cookieStore = await cookies()
+    const cookieCode = cookieStore.get(REF_COOKIE)?.value || ''
+    const hasExplicitCoupon = Object.prototype.hasOwnProperty.call(body, 'couponCode')
+    const rawCode = hasExplicitCoupon ? String(body.couponCode || '') : cookieCode
 
     const created = await prisma.$transaction(async (tx) => {
+      const priced = await priceOrder(tx, items, rawCode, shipping)
+
       const createdAddress = await tx.address.create({
         data: {
           id: randomUUID(),
@@ -88,29 +97,33 @@ export async function POST(request: Request) {
           customerName: address.name || authUser?.name || null,
           customerEmail: address.email || authUser?.email || null,
           customerPhone: address.phone || null,
-          subtotal,
-          shipping,
-          total,
+          subtotal: fromCents(priced.subtotalCents),
+          shipping: fromCents(priced.shippingCents),
+          discountAmount: fromCents(priced.discountCents),
+          commissionAmount: fromCents(priced.commissionCents),
+          total: fromCents(priced.totalCents),
+          couponId: priced.coupon?.id || null,
+          couponCode: priced.coupon?.code || null,
+          commissionPaid: false,
           shippingMethod: shippingMethod || null,
           items: {
-            create: items.map((item: any) => ({
+            create: priced.lines.map((line) => ({
               id: randomUUID(),
-              productId: item.id,
-              quantity: item.quantity,
-              price: item.price,
-              subtotal: item.price * item.quantity,
+              productId: line.productId,
+              quantity: line.quantity,
+              price: line.price,
+              subtotal: line.subtotal,
             })),
           },
         },
         include: { items: { include: { product: true } }, address: true },
       })
 
-      for (const item of items) {
-        const product = await tx.product.findUnique({ where: { id: item.id } })
-        if (product?.trackQuantity) {
+      for (const line of priced.lines) {
+        if (line.trackQuantity) {
           await tx.product.update({
-            where: { id: item.id },
-            data: { quantity: { decrement: item.quantity } },
+            where: { id: line.productId },
+            data: { quantity: { decrement: line.quantity } },
           })
         }
       }
@@ -118,16 +131,26 @@ export async function POST(request: Request) {
       return order
     })
 
+    const emailItems = created.items.map((item) => ({
+      name: item.product.name,
+      quantity: item.quantity,
+      price: item.price,
+      subtotal: item.subtotal,
+    }))
+
     const orderData = {
       orderNumber,
       customerName: address.name || 'Cliente',
       customerEmail: address.email || '',
       customerPhone: address.phone || '',
       address,
-      items,
-      subtotal,
-      shipping,
-      total,
+      items: emailItems,
+      subtotal: created.subtotal,
+      shipping: created.shipping,
+      discount: created.discountAmount,
+      couponCode: created.couponCode,
+      commissionAmount: created.commissionAmount,
+      total: created.total,
       paymentMethod,
     }
 
@@ -157,11 +180,18 @@ export async function POST(request: Request) {
       {
         orderId: created.id,
         orderNumber: created.orderNumber,
+        subtotal: created.subtotal,
+        discount: created.discountAmount,
+        total: created.total,
+        couponCode: created.couponCode,
         message: 'Pedido criado com sucesso',
       },
       { status: 201 }
     )
   } catch (error: any) {
+    if (error instanceof CouponError || error?.name === 'CouponError') {
+      return NextResponse.json({ error: error.message }, { status: 400 })
+    }
     console.error('Error creating order:', error)
     return NextResponse.json(
       { error: 'Erro ao criar pedido', details: error.message || 'Erro desconhecido' },
@@ -186,7 +216,12 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json(orders.map(serializeOrder))
+    return NextResponse.json(
+      orders.map((order) => {
+        const serialized = serializeOrder(order)
+        return authUser.isAdmin ? serialized : omitCommissionFields(serialized)
+      })
+    )
   } catch (error: any) {
     console.error('Error fetching orders:', error)
     return NextResponse.json(

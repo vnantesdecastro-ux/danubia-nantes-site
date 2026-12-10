@@ -54,6 +54,9 @@ export function getNewOrderEmailTemplate(orderData: {
   shipping: number
   total: number
   paymentMethod: string
+  discount?: number
+  couponCode?: string | null
+  commissionAmount?: number
 }) {
   const itemsHtml = orderData.items
     .map(
@@ -127,6 +130,14 @@ export function getNewOrderEmailTemplate(orderData: {
                 <td style="padding: 8px 0;"><strong>Frete:</strong></td>
                 <td style="padding: 8px 0; text-align: right;">R$ ${orderData.shipping.toFixed(2)}</td>
               </tr>
+              ${
+                orderData.discount
+                  ? `<tr>
+                <td style="padding: 8px 0;"><strong>Desconto${orderData.couponCode ? ` (${orderData.couponCode})` : ''}:</strong></td>
+                <td style="padding: 8px 0; text-align: right;">- R$ ${orderData.discount.toFixed(2)}</td>
+              </tr>`
+                  : ''
+              }
               <tr style="font-size: 18px; font-weight: bold; border-top: 2px solid #e5e7eb;">
                 <td style="padding: 8px 0;"><strong>Total:</strong></td>
                 <td style="padding: 8px 0; text-align: right; color: #f59e0b;">R$ ${orderData.total.toFixed(2)}</td>
@@ -136,6 +147,15 @@ export function getNewOrderEmailTemplate(orderData: {
 
           <div style="background-color: white; padding: 15px; border-radius: 8px;">
             <p><strong>💳 Método de Pagamento:</strong> ${orderData.paymentMethod.toUpperCase()}</p>
+            ${
+              orderData.couponCode
+                ? `<p><strong>Cupom:</strong> ${orderData.couponCode}${
+                    orderData.commissionAmount
+                      ? ` — comissão da influenciadora R$ ${orderData.commissionAmount.toFixed(2)} (você transfere por fora; o Mercado Pago recebe o total)`
+                      : ''
+                  }</p>`
+                : ''
+            }
             <p><strong>📅 Data do Pedido:</strong> ${new Date().toLocaleString('pt-BR')}</p>
           </div>
         </div>

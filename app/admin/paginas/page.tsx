@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import AdminNav from '@/components/AdminNav'
 import toast from 'react-hot-toast'
 import { getAuthToken } from '@/lib/auth-client'
 import { PAGE_LABELS, SITE_PAGE_SLUGS, type SitePageSlug } from '@/lib/site-page-data'
@@ -81,17 +82,7 @@ export default function AdminPagesPage() {
         </div>
       </header>
 
-      <nav className="bg-white border-b">
-        <div className="container mx-auto px-4 flex gap-6 overflow-x-auto">
-          <Link href="/admin" className="px-4 py-3 text-sm text-gray-700">Dashboard</Link>
-          <Link href="/admin/produtos" className="px-4 py-3 text-sm text-gray-700">Produtos</Link>
-          <Link href="/admin/pedidos" className="px-4 py-3 text-sm text-gray-700">Pedidos</Link>
-          <Link href="/admin/financeiro" className="px-4 py-3 text-sm text-gray-700">Financeiro</Link>
-          <Link href="/admin/paginas" className="px-4 py-3 text-sm font-medium text-amber-600 border-b-2 border-amber-600">
-            Páginas
-          </Link>
-        </div>
-      </nav>
+      <AdminNav current="/admin/paginas" />
 
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6 space-y-4">
