@@ -30,7 +30,7 @@ export default function FeaturedProducts() {
     return (
       <div className="surface-card px-6 py-12 text-center">
         <p className="text-stone-600">Os produtos aparecem aqui assim que o catálogo estiver disponível.</p>
-        <Link href="/produtos" className="btn-primary mt-6">
+        <Link href="/loja" className="btn-primary mt-6">
           Ir para a loja
         </Link>
       </div>

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import Image from 'next/image'
 import Link from 'next/link'
+import ProductImage from '@/components/ProductImage'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
 import { useCartStore } from '@/store/cart-store'
@@ -71,20 +71,7 @@ export default function ProductDetailPage() {
         return
       }
       
-      // Garantir que images seja um array
-      if (!Array.isArray(data.images)) {
-        if (typeof data.images === 'string' && data.images.trim() !== '') {
-          try {
-            data.images = JSON.parse(data.images)
-          } catch (e) {
-            data.images = []
-          }
-        } else {
-          data.images = []
-        }
-      }
-      
-      setProduct(data)
+      setProduct({ ...data, images: parseProductImages(data.images) })
     } catch (error: any) {
       console.error('Error fetching product:', error)
       toast.error('Erro ao carregar produto: ' + (error.message || 'Erro desconhecido'))
@@ -102,7 +89,7 @@ export default function ProductDetailPage() {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: images[0] || '/placeholder.jpg',
+      image: images[0] || '',
       quantity,
       slug: product.slug,
     })
@@ -123,7 +110,7 @@ export default function ProductDetailPage() {
       <div className="container mx-auto px-4 py-16">
         <div className="text-center">
           <p className="text-stone-600 mb-4">Produto não encontrado</p>
-          <Link href="/produtos" className="text-[#9a3412] font-semibold">
+          <Link href="/loja" className="text-[#9a3412] font-semibold">
             Voltar para a loja
           </Link>
         </div>
@@ -142,7 +129,7 @@ export default function ProductDetailPage() {
           Início
         </Link>
         <span className="mx-2">/</span>
-        <Link href="/produtos" className="hover:text-[#9a3412]">
+        <Link href="/loja" className="hover:text-[#9a3412]">
           Loja
         </Link>
         <span className="mx-2">/</span>
@@ -152,17 +139,11 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14">
         <div>
           <div className="aspect-square bg-[#efe6d8] rounded-3xl overflow-hidden mb-4 relative border border-[#e4d9c8]">
-            {images[selectedImage] ? (
-              <img
-                src={images[selectedImage]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-gray-400">
-                Sem imagem
-              </div>
-            )}
+            <ProductImage
+              src={images[selectedImage]}
+              alt={product.name}
+              className="h-full w-full object-cover"
+            />
             {hasDiscount && (
               <span className="absolute top-4 left-4 rounded-full bg-[#9a3412] px-3 py-1 text-sm font-semibold text-white">
                 {Math.round(((product.comparePrice! - product.price) / product.comparePrice!) * 100)}% off
@@ -181,10 +162,10 @@ export default function ProductDetailPage() {
                     selectedImage === index ? 'border-[#9a3412]' : 'border-[#e4d9c8]'
                   }`}
                 >
-                  <img
+                  <ProductImage
                     src={img}
                     alt={`${product.name} ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
                 </button>
               ))}

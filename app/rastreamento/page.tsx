@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
+import ProductImage from '@/components/ProductImage'
 
 interface TrackingData {
   order: {
@@ -357,13 +358,13 @@ export default function RastreamentoPage() {
                 <div className="space-y-4">
                   {data.items.map((item, index) => (
                     <div key={index} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
-                      {item.images && item.images.length > 0 && (
-                        <img
-                          src={item.images[0].startsWith('http') ? item.images[0] : `/uploads/${item.images[0]}`}
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                        <ProductImage
+                          src={item.images?.[0]}
                           alt={item.name}
-                          className="w-20 h-20 object-cover rounded-lg"
+                          className="h-full w-full object-cover"
                         />
-                      )}
+                      </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-gray-900">{item.name}</h3>
                         <p className="text-sm text-gray-600">

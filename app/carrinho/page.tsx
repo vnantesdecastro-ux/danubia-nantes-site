@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import ProductImage from '@/components/ProductImage'
 import toast from 'react-hot-toast'
 import { useCartStore } from '@/store/cart-store'
 import { formatPrice } from '@/lib/utils'
@@ -40,7 +40,7 @@ export default function CartPage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Seu carrinho está vazio</h2>
           <p className="text-gray-600 mb-8">Adicione produtos para começar a comprar!</p>
           <Link
-            href="/produtos"
+            href="/loja"
             className="btn-primary"
           >
             Ver Produtos
@@ -65,18 +65,7 @@ export default function CartPage() {
                 {/* Imagem */}
                 <Link href={`/produtos/${item.slug}`} className="flex-shrink-0 self-center sm:self-start">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-gray-100 relative">
-                    {item.image ? (
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-gray-400 text-xs">
-                        Sem imagem
-                      </div>
-                    )}
+                    <ProductImage src={item.image} alt={item.name} className="h-full w-full object-cover" />
                   </div>
                 </Link>
 
@@ -134,7 +123,7 @@ export default function CartPage() {
           {/* Continuar Comprando */}
           <div className="mt-6">
             <Link
-              href="/produtos"
+              href="/loja"
               className="text-amber-600 hover:text-amber-700 font-medium"
             >
               ← Continuar comprando

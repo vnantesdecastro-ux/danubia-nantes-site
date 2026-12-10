@@ -17,17 +17,17 @@ export default function Footer() {
             <h4 className="mb-4 text-xs font-semibold tracking-[0.2em] uppercase text-stone-300">Loja</h4>
             <ul className="space-y-2 text-sm text-stone-400">
               <li>
-                <Link href="/produtos" className="hover:text-white">
+                <Link href="/loja" className="hover:text-white">
                   Todos os produtos
                 </Link>
               </li>
               <li>
-                <Link href="/produtos?categoria=miniaturas" className="hover:text-white">
+                <Link href="/loja?categoria=miniaturas" className="hover:text-white">
                   Miniaturas
                 </Link>
               </li>
               <li>
-                <Link href="/produtos?categoria=canecas" className="hover:text-white">
+                <Link href="/loja?categoria=canecas" className="hover:text-white">
                   Canecas
                 </Link>
               </li>

@@ -26,8 +26,7 @@ function resolveSqlitePath(raw: string) {
 }
 
 function createSqliteAdapter(filePath: string) {
-  const spec = ['@prisma', 'adapter-better-sqlite3'].join('/')
-  const { PrismaBetterSqlite3 } = nodeRequire(spec) as {
+  const { PrismaBetterSqlite3 } = nodeRequire('@prisma/adapter-better-sqlite3') as {
     PrismaBetterSqlite3: new (config: { url: string }) => object
   }
   return new PrismaBetterSqlite3({ url: filePath })

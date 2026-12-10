@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { formatPrice } from '@/lib/utils'
+import ProductImage from '@/components/ProductImage'
 import { getAuthToken, getUser } from '@/lib/auth-client'
 
 interface Order {
@@ -416,18 +416,11 @@ export default function OrderDetailPage() {
                 <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0">
                   <Link href={`/produtos/${item.slug}`} className="flex-shrink-0">
                     <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 relative">
-                      {item.images && item.images[0] ? (
-                        <Image
-                          src={item.images[0]}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-gray-400 text-xs">
-                          Sem imagem
-                        </div>
-                      )}
+                      <ProductImage
+                        src={item.images?.[0]}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                      />
                     </div>
                   </Link>
                   <div className="flex-1">
@@ -484,7 +477,7 @@ export default function OrderDetailPage() {
             </div>
 
             <Link
-              href="/produtos"
+              href="/loja"
               className="block w-full text-center px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-semibold"
             >
               Continuar Comprando

@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { formatPrice } from '@/lib/utils'
 import { parseProductImages } from '@/lib/format'
+import ProductImage from '@/components/ProductImage'
 
 export type ProductCardData = {
   id: string
@@ -28,18 +28,11 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       prefetch
     >
       <div className="relative aspect-square bg-[#efe6d8]">
-        {images[0] ? (
-          <Image
-            src={images[0]}
-            alt={product.name}
-            fill
-            className="object-cover transition duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-stone-400">
-            Sem imagem
-          </div>
-        )}
+        <ProductImage
+          src={images[0]}
+          alt={product.name}
+          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
         {hasDiscount && (
           <span className="absolute left-3 top-3 rounded-full bg-[#9a3412] px-2.5 py-1 text-xs font-semibold text-white">
             {off}% off
