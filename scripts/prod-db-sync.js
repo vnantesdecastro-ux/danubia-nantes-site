@@ -25,6 +25,11 @@ SQLite em arquivo não guarda produtos, pedidos nem contas na Vercel.
   process.exit(1)
 }
 
+if (onVercel && process.env.VERCEL_ENV !== 'production') {
+  console.log('[prisma] prod-db-sync ignorado (deploy de preview)')
+  process.exit(0)
+}
+
 if (!isPostgres) {
   console.log('[prisma] prod-db-sync ignorado (DATABASE_URL não é Postgres)')
   process.exit(0)

@@ -64,13 +64,7 @@ Se esse comando reclamar do pacote `sqlite3`, aplique o schema com:
 npx prisma db push
 ```
 
-Na Vercel o banco é Postgres. O build **não** altera o banco. Com a `DATABASE_URL` de produção já configurada, rode uma vez:
-
-```bash
-npm run db:prod
-```
-
-Isso executa `prisma db push` e cria a tabela de cupons e as colunas novas em pedidos. Pedidos antigos ficam sem cupom.
+Na Vercel o banco é Postgres e não dá para alcançá-lo de fora. O deploy de **produção** roda `prisma db push` sozinho e cria a tabela de cupons e as colunas novas em pedidos. Pedidos antigos ficam sem cupom. O deploy de preview não mexe no banco. Não há passo manual de `npm run db:prod`.
 
 ## Como testar
 
