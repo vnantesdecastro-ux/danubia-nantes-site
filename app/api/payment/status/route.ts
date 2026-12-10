@@ -3,6 +3,9 @@ import { MercadoPagoConfig, Payment } from 'mercadopago'
 import { prisma } from '@/lib/prisma'
 import { isPaidOrder, mapMercadoPagoStatus } from '@/lib/format'
 import { applyPaymentUpdate } from '@/lib/order-payment'
+import { getAuthUser } from '@/lib/auth-server'
+import { canReadOrder } from '@/lib/order-access'
+import { paymentCoversOrder } from '@/lib/mercadopago-webhook'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,6 +32,11 @@ export async function GET(request: Request) {
 
     const order = await prisma.order.findUnique({ where: { id: orderId } })
     if (!order) {
+      return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
+    }
+
+    const authUser = await getAuthUser(request)
+    if (!canReadOrder(authUser, order)) {
       return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
     }
 
@@ -59,6 +67,15 @@ export async function GET(request: Request) {
     }
 
     const mapped = mapMercadoPagoStatus(found.status)
+    if (mapped.paymentStatus === 'paid' && !paymentCoversOrder(found, order.total)) {
+      console.error('[mercadopago] Status ignorado: valor divergente do pedido.', { orderId })
+      return NextResponse.json({
+        status: 'pending',
+        paymentStatus: order.paymentStatus,
+        orderStatus: order.status,
+        orderNumber: order.orderNumber,
+      })
+    }
     await applyPaymentUpdate(orderId, mapped, found.id ? String(found.id) : order.paymentId)
 
     return NextResponse.json({
@@ -69,9 +86,6 @@ export async function GET(request: Request) {
     })
   } catch (error: any) {
     console.error('Error checking payment status:', error)
-    return NextResponse.json(
-      { error: 'Erro ao verificar status do pagamento', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao verificar status do pagamento' }, { status: 500 })
   }
 }

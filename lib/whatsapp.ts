@@ -9,7 +9,7 @@ export async function sendWhatsAppMessage(message: string, phone: string) {
   const token = process.env.WHATSAPP_API_TOKEN
 
   if (!apiUrl || !token) {
-    console.log('WhatsApp não configurado. Mensagem:', message)
+    console.warn('WhatsApp não configurado. Mensagem não enviada.')
     return { success: false, error: 'WhatsApp não configurado' }
   }
 
@@ -39,7 +39,7 @@ export async function sendWhatsAppMessage(message: string, phone: string) {
       }
     )
 
-    console.log('WhatsApp enviado:', response.data)
+    console.log('WhatsApp enviado')
     return { success: true, data: response.data }
   } catch (error: any) {
     // Tentar formato alternativo (se a primeira falhar)
@@ -57,7 +57,7 @@ export async function sendWhatsAppMessage(message: string, phone: string) {
           },
         }
       )
-      console.log('WhatsApp enviado (formato alternativo):', altResponse.data)
+      console.log('WhatsApp enviado')
       return { success: true, data: altResponse.data }
     } catch (altError: any) {
       console.error('Erro ao enviar WhatsApp:', altError.response?.data || altError.message)

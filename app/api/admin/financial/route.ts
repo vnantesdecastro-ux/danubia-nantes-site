@@ -83,7 +83,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('Error fetching financial data:', error)
     return NextResponse.json(
-      { error: 'Erro ao buscar dados financeiros', details: error.message },
+      { error: 'Erro ao buscar dados financeiros' },
       { status: 500 }
     )
   }

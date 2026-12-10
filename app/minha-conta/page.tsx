@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { getUser, clearAuth } from '@/lib/auth-client'
+import { authFetch, clearAuth, rememberUser } from '@/lib/auth-client'
 
 export default function MyAccountPage() {
   const router = useRouter()
@@ -16,30 +16,17 @@ export default function MyAccountPage() {
 
   const checkAuth = async () => {
     try {
-      const token = getUser() ? localStorage.getItem('auth-token') : null
-      
-      if (!token) {
-        router.push('/login')
-        return
-      }
-
-      const response = await fetch('/api/auth/me', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      })
-
+      const response = await authFetch('/api/auth/me')
       const data = await response.json()
 
-      if (!data.user) {
+      if (!response.ok || !data.user) {
         clearAuth()
         router.push('/login')
         return
       }
 
       setUser(data.user)
-      // Atualizar localStorage com dados atualizados
-      localStorage.setItem('user', JSON.stringify(data.user))
+      rememberUser(data.user)
     } catch (error) {
       clearAuth()
       router.push('/login')
@@ -48,7 +35,8 @@ export default function MyAccountPage() {
     }
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
     clearAuth()
     router.push('/')
   }

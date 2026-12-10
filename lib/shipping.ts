@@ -105,6 +105,50 @@ export function estimateShippingOptions(destinationCep: string): ShippingOption[
   ]
 }
 
+export async function quoteShipping(cepDestino: string, peso = 0.3): Promise<{
+  opcoes: ShippingOption[]
+  aviso: string | null
+  error?: string
+}> {
+  const cepFormatado = String(cepDestino || '').replace(/\D/g, '')
+  if (cepFormatado.length !== 8) {
+    return { opcoes: [], aviso: null, error: 'CEP inválido' }
+  }
+
+  if (await isSameCityDelivery(cepFormatado)) {
+    return { opcoes: localShippingOptions('Foz do Iguaçu'), aviso: null }
+  }
+
+  const pesoSeguro = Math.min(30, Math.max(0.3, Number(peso) || 0.3))
+  const cepOrigem = getOriginCep()
+
+  try {
+    const { calcularPrecoPrazo } = await import('correios-brasil')
+    const resultado = await calcularPrecoPrazo({
+      sCepOrigem: cepOrigem,
+      sCepDestino: cepFormatado,
+      nVlPeso: String(pesoSeguro),
+      nCdFormato: '1',
+      nVlComprimento: '20',
+      nVlAltura: '10',
+      nVlLargura: '20',
+      nCdServico: ['04510', '04014'],
+      nVlDiametro: '0',
+    })
+    const opcoes = mapCorreiosOptions(resultado)
+    if (opcoes.length > 0) {
+      return { opcoes, aviso: null }
+    }
+  } catch (error) {
+    console.error('Erro ao consultar Correios:', error)
+  }
+
+  return {
+    opcoes: estimateShippingOptions(cepFormatado),
+    aviso: 'Correios indisponível no momento. Frete estimado.',
+  }
+}
+
 export function mapCorreiosOptions(resultado: unknown): ShippingOption[] {
   if (!Array.isArray(resultado)) return []
 

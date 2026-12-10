@@ -23,7 +23,10 @@ function CheckoutSuccessContent() {
     // Buscar dados do pedido
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`/api/orders/my-orders/${orderId}`)
+        let response = await fetch(`/api/orders/my-orders/${orderId}`, { credentials: 'include' })
+        if (response.status === 401) {
+          response = await fetch(`/api/orders/${orderId}`, { credentials: 'include' })
+        }
         if (response.ok) {
           const data = await response.json()
           setOrder(data)

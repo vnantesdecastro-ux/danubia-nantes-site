@@ -90,7 +90,7 @@ export async function PATCH(
   } catch (error: any) {
     console.error('Error updating order status:', error)
     return NextResponse.json(
-      { error: 'Erro ao atualizar status do pedido', details: error.message },
+      { error: 'Erro ao atualizar status do pedido' },
       { status: 500 }
     )
   }

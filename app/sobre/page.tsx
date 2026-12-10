@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getSitePage } from '@/lib/site-pages'
+import { pageMetadata } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Sobre',
-}
+  description: 'A história do ateliê Danúbia Nantes Personalizados, de miniaturas e canecas.',
+  path: '/sobre',
+})
 
 export default async function SobrePage() {
   const page = await getSitePage('sobre')

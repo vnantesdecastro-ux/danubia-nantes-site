@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
 import { CouponError, quoteCoupon } from '@/lib/coupons'
+import { tooManyRequests } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
+  const limited = tooManyRequests(request, 'coupon', 30, 10 * 60 * 1000)
+  if (limited) return limited
+
   try {
     const body = await request.json().catch(() => ({}))
     const code = typeof body.code === 'string' ? body.code : ''

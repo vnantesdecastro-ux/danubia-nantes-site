@@ -10,9 +10,21 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASS,
   },
   tls: {
-    rejectUnauthorized: false, // Ignorar erro de certificado SSL
+    rejectUnauthorized: process.env.EMAIL_TLS_INSECURE !== 'true',
   },
 })
+
+function esc(value: unknown) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function brl(value: number) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0)
+}
 
 interface EmailData {
   to: string
@@ -23,7 +35,7 @@ interface EmailData {
 export async function sendEmail({ to, subject, html }: EmailData) {
   try {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.log('Email não configurado. Dados do email:', { to, subject })
+      console.warn('Email não configurado. Mensagem não enviada.')
       return { success: false, error: 'Email não configurado' }
     }
 
@@ -34,7 +46,7 @@ export async function sendEmail({ to, subject, html }: EmailData) {
       html,
     })
 
-    console.log('Email enviado:', info.messageId)
+    console.log('Email enviado')
     return { success: true, messageId: info.messageId }
   } catch (error: any) {
     console.error('Erro ao enviar email:', error)
@@ -43,7 +55,7 @@ export async function sendEmail({ to, subject, html }: EmailData) {
 }
 
 // Template de email para novo pedido (admin)
-export function getNewOrderEmailTemplate(orderData: {
+export function getNewOrderEmailTemplate(raw: {
   orderNumber: string
   customerName: string
   customerEmail: string
@@ -58,13 +70,32 @@ export function getNewOrderEmailTemplate(orderData: {
   couponCode?: string | null
   commissionAmount?: number
 }) {
+  const orderData = {
+    ...raw,
+    orderNumber: esc(raw.orderNumber),
+    customerName: esc(raw.customerName),
+    customerEmail: esc(raw.customerEmail),
+    customerPhone: esc(raw.customerPhone),
+    paymentMethod: esc(raw.paymentMethod),
+    couponCode: raw.couponCode ? esc(raw.couponCode) : raw.couponCode,
+    address: {
+      street: esc(raw.address?.street),
+      number: esc(raw.address?.number),
+      complement: raw.address?.complement ? esc(raw.address.complement) : '',
+      neighborhood: esc(raw.address?.neighborhood),
+      city: esc(raw.address?.city),
+      state: esc(raw.address?.state),
+      zipCode: esc(raw.address?.zipCode),
+    },
+    items: raw.items.map((item) => ({ ...item, name: esc(item.name) })),
+  }
   const itemsHtml = orderData.items
     .map(
       (item) => `
     <tr>
       <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.name}</td>
       <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-      <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">R$ ${(item.price * item.quantity).toFixed(2)}</td>
+      <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${brl(item.price * item.quantity)}</td>
     </tr>
   `
     )
@@ -124,23 +155,23 @@ export function getNewOrderEmailTemplate(orderData: {
             <table style="width: 100%;">
               <tr>
                 <td style="padding: 8px 0;"><strong>Subtotal:</strong></td>
-                <td style="padding: 8px 0; text-align: right;">R$ ${orderData.subtotal.toFixed(2)}</td>
+                <td style="padding: 8px 0; text-align: right;">${brl(orderData.subtotal)}</td>
               </tr>
               <tr>
                 <td style="padding: 8px 0;"><strong>Frete:</strong></td>
-                <td style="padding: 8px 0; text-align: right;">R$ ${orderData.shipping.toFixed(2)}</td>
+                <td style="padding: 8px 0; text-align: right;">${brl(orderData.shipping)}</td>
               </tr>
               ${
                 orderData.discount
                   ? `<tr>
                 <td style="padding: 8px 0;"><strong>Desconto${orderData.couponCode ? ` (${orderData.couponCode})` : ''}:</strong></td>
-                <td style="padding: 8px 0; text-align: right;">- R$ ${orderData.discount.toFixed(2)}</td>
+                <td style="padding: 8px 0; text-align: right;">- ${brl(orderData.discount)}</td>
               </tr>`
                   : ''
               }
               <tr style="font-size: 18px; font-weight: bold; border-top: 2px solid #e5e7eb;">
                 <td style="padding: 8px 0;"><strong>Total:</strong></td>
-                <td style="padding: 8px 0; text-align: right; color: #f59e0b;">R$ ${orderData.total.toFixed(2)}</td>
+                <td style="padding: 8px 0; text-align: right; color: #f59e0b;">${brl(orderData.total)}</td>
               </tr>
             </table>
           </div>
@@ -151,7 +182,7 @@ export function getNewOrderEmailTemplate(orderData: {
               orderData.couponCode
                 ? `<p><strong>Cupom:</strong> ${orderData.couponCode}${
                     orderData.commissionAmount
-                      ? ` — comissão da influenciadora R$ ${orderData.commissionAmount.toFixed(2)} (você transfere por fora; o Mercado Pago recebe o total)`
+                      ? ` — comissão da influenciadora ${brl(orderData.commissionAmount)} (você transfere por fora; o Mercado Pago recebe o total)`
                       : ''
                   }</p>`
                 : ''
@@ -191,10 +222,10 @@ export function getPaymentConfirmedEmailTemplate(data: {
     .map(
       (item) => `
     <tr>
-      <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.name}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #eee;">${esc(item.name)}</td>
       <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">R$ ${item.price.toFixed(2).replace('.', ',')}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">R$ ${item.subtotal.toFixed(2).replace('.', ',')}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${brl(item.price)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${brl(item.subtotal)}</td>
     </tr>
   `
     )
@@ -214,7 +245,7 @@ export function getPaymentConfirmedEmailTemplate(data: {
       </div>
       
       <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 10px 10px;">
-        <p style="font-size: 18px; margin-bottom: 20px;">Olá, <strong>${data.customerName}</strong>!</p>
+        <p style="font-size: 18px; margin-bottom: 20px;">Olá, <strong>${esc(data.customerName)}</strong>!</p>
         
         <p style="margin-bottom: 20px;">
           Seu pagamento foi <strong style="color: #10b981;">confirmado com sucesso</strong>!
@@ -222,7 +253,7 @@ export function getPaymentConfirmedEmailTemplate(data: {
         
         <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 15px; margin: 20px 0; border-radius: 5px;">
           <p style="margin: 0; font-size: 16px;">
-            <strong>Pedido #${data.orderNumber}</strong>
+            <strong>Pedido #${esc(data.orderNumber)}</strong>
           </p>
           <p style="margin: 5px 0 0 0; color: #059669;">
             Pagamento aprovado - Seu pedido será processado em breve!
@@ -232,10 +263,10 @@ export function getPaymentConfirmedEmailTemplate(data: {
         <div style="background: #f9fafb; border: 1px solid #e5e7eb; padding: 20px; border-radius: 5px; margin: 30px 0;">
           <h3 style="margin-top: 0; color: #374151; border-bottom: 2px solid #f59e0b; padding-bottom: 10px;">📍 Endereço de Entrega</h3>
           <p style="margin: 0; line-height: 1.8;">
-            ${data.address.street}, ${data.address.number}<br>
-            ${data.address.complement ? data.address.complement + '<br>' : ''}
-            ${data.address.neighborhood} - ${data.address.city}/${data.address.state}<br>
-            CEP: ${data.address.zipCode}
+            ${esc(data.address.street)}, ${esc(data.address.number)}<br>
+            ${data.address.complement ? esc(data.address.complement) + '<br>' : ''}
+            ${esc(data.address.neighborhood)} - ${esc(data.address.city)}/${esc(data.address.state)}<br>
+            CEP: ${esc(data.address.zipCode)}
           </p>
         </div>
 
@@ -257,7 +288,7 @@ export function getPaymentConfirmedEmailTemplate(data: {
             <tr>
               <td colspan="3" style="padding: 12px; text-align: right; font-weight: bold; border-top: 2px solid #e5e7eb;">Total:</td>
               <td style="padding: 12px; text-align: right; font-weight: bold; font-size: 18px; color: #f59e0b; border-top: 2px solid #e5e7eb;">
-                R$ ${data.total.toFixed(2).replace('.', ',')}
+                ${brl(data.total)}
               </td>
             </tr>
           </tfoot>
@@ -293,7 +324,7 @@ export function getTrackingEmailTemplate(orderData: {
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Seu pedido foi enviado - ${orderData.orderNumber}</title>
+        <title>Seu pedido foi enviado - ${esc(orderData.orderNumber)}</title>
       </head>
       <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background-color: #10b981; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0;">
@@ -301,14 +332,14 @@ export function getTrackingEmailTemplate(orderData: {
         </div>
         
         <div style="background-color: #f9fafb; padding: 20px; border: 1px solid #e5e7eb; border-top: none;">
-          <p>Olá <strong>${orderData.customerName}</strong>,</p>
+          <p>Olá <strong>${esc(orderData.customerName)}</strong>,</p>
           
-          <p>Ótimas notícias! Seu pedido <strong>#${orderData.orderNumber}</strong> foi enviado e já está a caminho!</p>
+          <p>Ótimas notícias! Seu pedido <strong>#${esc(orderData.orderNumber)}</strong> foi enviado e já está a caminho!</p>
 
           <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; border: 2px solid #10b981;">
             <h2 style="margin-top: 0; color: #374151;">🔍 Código de Rastreamento</h2>
             <p style="font-size: 24px; font-weight: bold; color: #10b981; margin: 10px 0;">
-              ${orderData.trackingCode}
+              ${esc(orderData.trackingCode)}
             </p>
             <a href="https://www.correios.com.br/precisa-de-ajuda/rastrear-objetos" 
                style="display: inline-block; background-color: #10b981; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-top: 10px;">

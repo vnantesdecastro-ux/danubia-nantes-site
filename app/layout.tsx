@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Toaster } from "react-hot-toast";
+import { getSiteUrl } from "@/lib/format";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,19 +17,25 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Danúbia Nantes Personalizados | Miniaturas e Canecas",
     template: "%s | Danúbia Nantes Personalizados",
   },
   description:
     "Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas. Produtos únicos com qualidade e cuidado especial.",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Danúbia Nantes Personalizados",
     description: "Miniaturas de carros e canecas personalizadas.",
     locale: "pt_BR",
     type: "website",
-    images: [{ url: "/logo.svg", width: 64, height: 64, alt: "Danúbia Nantes Personalizados" }],
+    siteName: "Danúbia Nantes Personalizados",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Danúbia Nantes Personalizados",
+    description: "Miniaturas de carros e canecas personalizadas.",
   },
   icons: {
     icon: "/logo.svg",

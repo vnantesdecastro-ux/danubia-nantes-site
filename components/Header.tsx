@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCartStore } from '@/store/cart-store'
-import { clearAuth, getAuthToken, getUser } from '@/lib/auth-client'
+import { clearAuth, getUser, migrateLegacySession } from '@/lib/auth-client'
 import { useEffect, useState } from 'react'
 import Logo from '@/components/Logo'
 
@@ -30,14 +30,12 @@ export default function Header() {
       setItemCount(state.getItemCount())
     })
 
-    const token = getAuthToken()
-    fetch('/api/auth/me', {
-      credentials: 'include',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    })
+    migrateLegacySession()
+      .then(() => fetch('/api/auth/me', { credentials: 'include' }))
       .then((response) => response.json())
       .then((data) => {
         if (data.user) setUser(data.user)
+        else setUser(null)
       })
       .catch(() => {})
 
@@ -95,6 +93,7 @@ export default function Header() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="flex h-11 w-11 items-center justify-center rounded-full text-stone-700"
             aria-label="Mais opções"
+            aria-expanded={mobileMenuOpen}
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (

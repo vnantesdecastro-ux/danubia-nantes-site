@@ -44,25 +44,14 @@ export async function authenticateUser(email: string, password: string) {
   try {
     const user = await getUserByEmail(email)
     
-    if (!user) {
-      console.log('Usuário não encontrado:', email)
+    if (!user?.password) {
       return null
     }
 
-    if (!user.password) {
-      console.log('Usuário sem senha:', email)
-      return null
-    }
-
-    console.log('Verificando senha para:', email)
     const isValid = await verifyPassword(password, user.password)
-    
     if (!isValid) {
-      console.log('Senha inválida para:', email)
       return null
     }
-
-    console.log('Autenticação bem-sucedida para:', email)
     return {
       id: user.id,
       email: user.email,

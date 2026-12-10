@@ -20,18 +20,43 @@ function withRefCookie(request: NextRequest, response: NextResponse) {
   return response
 }
 
+function readToken(request: NextRequest) {
+  const cookie = request.cookies.get(AUTH_COOKIE)?.value
+  if (cookie) return cookie
+  const header = request.headers.get('authorization')
+  if (header?.startsWith('Bearer ')) return header.slice(7)
+  return null
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  if (pathname.startsWith('/api/admin')) {
+    const token = readToken(request)
+    if (!token) {
+      return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
+    }
+    try {
+      const payload = await verifyAuthToken(token)
+      if (!payload.isAdmin || payload.type === 'password-reset' || !payload.userId) {
+        return NextResponse.json({ error: 'Não autorizado' }, { status: 403 })
+      }
+    } catch {
+      return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
+    }
+    return withRefCookie(request, NextResponse.next())
+  }
+
   let response = NextResponse.next()
 
   if (pathname.startsWith('/admin')) {
-    const token = request.cookies.get(AUTH_COOKIE)?.value
+    const token = readToken(request)
     if (!token) {
       response = NextResponse.redirect(new URL('/login?admin=1', request.url))
     } else {
       try {
         const payload = await verifyAuthToken(token)
-        if (!payload.isAdmin) {
+        if (!payload.isAdmin || payload.type === 'password-reset') {
           response = NextResponse.redirect(new URL('/', request.url))
         }
       } catch {

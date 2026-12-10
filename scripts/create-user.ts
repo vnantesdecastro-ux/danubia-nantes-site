@@ -1,56 +1,45 @@
-import { db } from '../lib/db-simple'
+import { prisma } from '../lib/prisma'
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'crypto'
 
-async function createUser() {
-  try {
-    const email = 'vnantesdecastro@gmail.com'
-    const password = 'Vidaloka.08'
-    const name = 'Vitor Nantes'
-    const isAdmin = false // Cliente, não admin
+async function main() {
+  const email = (process.env.CREATE_USER_EMAIL || '').trim().toLowerCase()
+  const password = process.env.CREATE_USER_PASSWORD || ''
+  const name = process.env.CREATE_USER_NAME || 'Cliente'
 
-    // Hash da senha
-    const hashedPassword = await bcrypt.hash(password, 10)
-
-    // Verificar se usuário já existe
-    const existingUser = await db.get('SELECT * FROM users WHERE email = ?', [email.toLowerCase()])
-
-    if (existingUser) {
-      // Atualizar senha (mantém isAdmin como está no banco)
-      await db.run(
-        `UPDATE users SET 
-          password = ?,
-          name = ?,
-          "updatedAt" = datetime('now')
-         WHERE email = ?`,
-        [hashedPassword, name, email.toLowerCase()]
-      )
-      console.log(`✅ Usuário ${email} atualizado com sucesso!`)
-      console.log(`   - Senha atualizada`)
-      console.log(`   - Admin: ${existingUser.isAdmin === 1 ? 'true' : 'false'}`)
-    } else {
-      // Criar novo usuário como cliente
-      const userId = randomUUID()
-      await db.run(
-        `INSERT INTO users (id, email, name, password, "isAdmin", "createdAt", "updatedAt")
-         VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
-        [userId, email.toLowerCase(), name, hashedPassword, isAdmin ? 1 : 0]
-      )
-      console.log(`✅ Usuário ${email} criado com sucesso!`)
-      console.log(`   - ID: ${userId}`)
-      console.log(`   - Admin: ${isAdmin}`)
-    }
-
-    console.log('\n📧 Email:', email)
-    console.log('🔑 Senha:', password)
-    console.log('👤 Tipo: Cliente')
-    console.log('\n⚠️  IMPORTANTE: Guarde essas credenciais com segurança!')
-    process.exit(0)
-  } catch (error: any) {
-    console.error('❌ Erro ao criar/atualizar usuário:', error)
+  if (!email || password.length < 6) {
+    console.error('Defina CREATE_USER_EMAIL e CREATE_USER_PASSWORD (mínimo de 6 caracteres).')
     process.exit(1)
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 12)
+  const existingUser = await prisma.user.findUnique({ where: { email } })
+
+  if (existingUser) {
+    await prisma.user.update({
+      where: { email },
+      data: { password: hashedPassword, name },
+    })
+    console.log(`Usuário ${email} atualizado. A senha não é exibida.`)
+  } else {
+    await prisma.user.create({
+      data: {
+        id: randomUUID(),
+        email,
+        name,
+        password: hashedPassword,
+        isAdmin: false,
+      },
+    })
+    console.log(`Usuário ${email} criado. A senha não é exibida.`)
   }
 }
 
-createUser()
-
+main()
+  .catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })
+  .finally(async () => {
+    await prisma.$disconnect()
+  })

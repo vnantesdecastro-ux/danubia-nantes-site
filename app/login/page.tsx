@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
+import { clearLegacyToken, rememberUser } from '@/lib/auth-client'
 
 function LoginContent() {
   const searchParams = useSearchParams()
@@ -28,9 +29,9 @@ function LoginContent() {
         throw new Error(data.error || 'Erro ao fazer login com Google')
       }
 
-      if (data.token) {
-        localStorage.setItem('auth-token', data.token)
-        localStorage.setItem('user', JSON.stringify(data.user))
+      if (data.user) {
+        clearLegacyToken()
+        rememberUser(data.user)
       }
 
       toast.success('Login com Google realizado com sucesso!')
@@ -69,9 +70,9 @@ function LoginContent() {
         throw new Error(data.error || 'Erro ao fazer login')
       }
 
-      if (data.token) {
-        localStorage.setItem('auth-token', data.token)
-        localStorage.setItem('user', JSON.stringify(data.user))
+      if (data.user) {
+        clearLegacyToken()
+        rememberUser(data.user)
       }
 
       toast.success('Login realizado com sucesso!')

@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseProductImages } from '@/lib/format'
+import { tooManyRequests } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
+  const limited = tooManyRequests(request, 'tracking', 30, 10 * 60 * 1000)
+  if (limited) return limited
+
   try {
     const trackingCode = new URL(request.url).searchParams.get('code')
     if (!trackingCode) {
@@ -35,8 +39,6 @@ export async function GET(request: Request) {
       },
       customer: {
         name: order.customerName || order.address.name,
-        email: order.customerEmail || order.address.email,
-        phone: order.customerPhone || order.address.phone,
       },
       address: {
         street: order.address.street,

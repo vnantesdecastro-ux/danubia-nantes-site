@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import ProductImage from '@/components/ProductImage'
+import { formatPrice } from '@/lib/utils'
 
 interface TrackingData {
   order: {
@@ -225,7 +226,7 @@ export default function RastreamentoPage() {
                   <div>
                     <p className="text-sm text-gray-600 mb-1">Total</p>
                     <p className="text-lg font-semibold text-amber-600">
-                      R$ {data.order.total.toFixed(2).replace('.', ',')}
+                      {formatPrice(data.order.total)}
                     </p>
                   </div>
                   <div>
@@ -368,11 +369,11 @@ export default function RastreamentoPage() {
                       <div className="flex-1">
                         <h3 className="font-semibold text-gray-900">{item.name}</h3>
                         <p className="text-sm text-gray-600">
-                          Quantidade: {item.quantity} × R$ {item.price.toFixed(2).replace('.', ',')}
+                          Quantidade: {item.quantity} × {formatPrice(item.price)}
                         </p>
                       </div>
                       <p className="text-lg font-semibold text-gray-900">
-                        R$ {item.subtotal.toFixed(2).replace('.', ',')}
+                        {formatPrice(item.subtotal)}
                       </p>
                     </div>
                   ))}
@@ -402,7 +403,7 @@ export default function RastreamentoPage() {
                     href="/"
                     className="flex-1 px-6 py-3 bg-gray-200 text-gray-900 rounded-lg font-semibold hover:bg-gray-300 transition-colors text-center"
                   >
-                    Voltar para Home
+                    Voltar ao início
                   </Link>
                   <Link
                     href="/minha-conta/pedidos"
