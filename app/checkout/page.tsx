@@ -43,7 +43,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     setIsClient(true)
     if (items.length === 0) {
-      router.push('/produtos')
+      router.push('/loja')
     }
   }, [items, router])
 

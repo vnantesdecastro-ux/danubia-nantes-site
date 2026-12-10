@@ -19,7 +19,7 @@ export default function Home() {
               Fuscas, Kombis e canecas personalizadas, com acabamento caprichado e envio para todo o Brasil.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/produtos" className="btn-primary">
+              <Link href="/loja" className="btn-primary">
                 Loja
               </Link>
               <Link href="/login" className="btn-secondary">
@@ -29,12 +29,12 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Link href="/produtos?categoria=miniaturas" className="surface-card p-6 md:mt-10">
+            <Link href="/loja?categoria=miniaturas" className="surface-card p-6 md:mt-10">
               <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Coleção</p>
               <h2 className="mt-3 font-display text-2xl">Miniaturas</h2>
               <p className="mt-2 text-sm text-stone-600">Carros clássicos com detalhes únicos.</p>
             </Link>
-            <Link href="/produtos?categoria=canecas" className="surface-card p-6">
+            <Link href="/loja?categoria=canecas" className="surface-card p-6">
               <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Presente</p>
               <h2 className="mt-3 font-display text-2xl">Canecas</h2>
               <p className="mt-2 text-sm text-stone-600">Peças exclusivas para o dia a dia.</p>
@@ -52,7 +52,7 @@ export default function Home() {
             <p className="text-xs uppercase tracking-[0.22em] text-[#9a3412]">Em destaque</p>
             <h2 className="mt-2 font-display text-3xl text-stone-900">Peças da casa</h2>
           </div>
-          <Link href="/produtos" className="hidden text-sm font-semibold text-[#9a3412] sm:inline">
+          <Link href="/loja" className="hidden text-sm font-semibold text-[#9a3412] sm:inline">
             Ver tudo →
           </Link>
         </div>

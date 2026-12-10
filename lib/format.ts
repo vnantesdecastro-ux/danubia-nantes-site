@@ -1,31 +1,65 @@
-export function parseProductImages(images: unknown): string[] {
-  if (Array.isArray(images)) {
-    return images.filter((item): item is string => typeof item === 'string' && item.length > 0)
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i
+
+function uniqueUrls(urls: string[]) {
+  return [...new Set(urls)]
+}
+
+function asImageUrl(value: string): string | null {
+  const trimmed = value.trim().replace(/^['"]+|['"]+$/g, '')
+  if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return null
+  if (trimmed.startsWith('data:image/')) return trimmed
+  if (trimmed.startsWith('//')) return `https:${trimmed}`
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (trimmed.startsWith('/')) return trimmed
+  if (trimmed.startsWith('uploads/')) return `/${trimmed}`
+  if (IMAGE_EXT.test(trimmed) && !trimmed.includes(' ') && !trimmed.includes(',')) {
+    return `/uploads/${trimmed.replace(/^\.?\//, '')}`
+  }
+  return null
+}
+
+function urlsFromUnknown(value: unknown): string[] {
+  if (value == null) return []
+
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => urlsFromUnknown(item))
   }
 
-  if (typeof images === 'string' && images.trim()) {
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    const candidate = record.url ?? record.src ?? record.path ?? record.image ?? record.href
+    return candidate == null ? [] : urlsFromUnknown(candidate)
+  }
+
+  if (typeof value !== 'string') return []
+
+  const trimmed = value.trim()
+  if (!trimmed) return []
+
+  if (trimmed.startsWith('[') || trimmed.startsWith('{') || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
     try {
-      return parseProductImages(JSON.parse(images))
+      const parsed = JSON.parse(trimmed) as unknown
+      if (parsed !== trimmed) return urlsFromUnknown(parsed)
     } catch {
-      if (images.startsWith('/') || images.startsWith('http')) {
-        return [images]
-      }
+      // segue como texto solto (URL, caminho ou lista separada por vírgula)
     }
   }
 
-  return []
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(',').map((part) => part.trim()).filter(Boolean)
+    const parsed = parts.map((part) => asImageUrl(part)).filter((part): part is string => Boolean(part))
+    if (parts.length > 1 && parsed.length === parts.length) return parsed
+  }
+
+  const url = asImageUrl(trimmed)
+  return url ? [url] : []
+}
+
+export function parseProductImages(images: unknown): string[] {
+  return uniqueUrls(urlsFromUnknown(images))
 }
 
 export function stringifyProductImages(images: unknown): string {
-  if (typeof images === 'string') {
-    try {
-      const parsed = JSON.parse(images)
-      return JSON.stringify(Array.isArray(parsed) ? parsed : parseProductImages(images))
-    } catch {
-      return JSON.stringify(parseProductImages(images))
-    }
-  }
-
   return JSON.stringify(parseProductImages(images))
 }
 

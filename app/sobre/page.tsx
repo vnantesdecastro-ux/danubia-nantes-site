@@ -24,7 +24,7 @@ export default async function SobrePage() {
           <p key={part.slice(0, 48)}>{part}</p>
         ))}
         <div className="flex flex-col sm:flex-row gap-3 pt-4">
-          <Link href="/produtos" className="btn-primary">
+          <Link href="/loja" className="btn-primary">
             Ir para a loja
           </Link>
           <Link href="/login" className="btn-secondary">

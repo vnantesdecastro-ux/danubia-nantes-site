@@ -57,7 +57,7 @@ export default function Header() {
       <div className="container mx-auto flex h-[4.5rem] items-center gap-3 px-4">
         <Logo />
 
-        <Link href="/produtos" className="btn-primary !px-5 !py-2.5 text-sm sm:text-base">
+        <Link href="/loja" className="btn-primary !px-5 !py-2.5 text-sm sm:text-base">
           Loja
         </Link>
         {user ? (
@@ -110,7 +110,7 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="border-t border-[#e4d9c8] bg-[#f4efe6]">
           <nav className="container mx-auto px-4 py-3 space-y-1">
-            <Link href="/produtos" className="block py-3 text-base font-semibold" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/loja" className="block py-3 text-base font-semibold" onClick={() => setMobileMenuOpen(false)}>
               Loja
             </Link>
             {user ? (

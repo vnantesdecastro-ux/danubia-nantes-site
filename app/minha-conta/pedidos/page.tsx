@@ -106,7 +106,7 @@ export default function MyOrdersPage() {
         <div className="bg-white rounded-lg shadow p-12 text-center">
           <p className="text-gray-600 mb-4">Você ainda não tem pedidos.</p>
           <Link
-            href="/produtos"
+            href="/loja"
             className="inline-block px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-semibold"
           >
             Ver Produtos

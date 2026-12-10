@@ -43,7 +43,7 @@ export default function NotFound() {
               Voltar para Home
             </Link>
             <Link
-              href="/produtos"
+              href="/loja"
               className="px-8 py-3 bg-white text-amber-600 border-2 border-amber-600 rounded-lg font-semibold hover:bg-amber-50 transition-colors"
             >
               Ver Produtos
@@ -57,7 +57,7 @@ export default function NotFound() {
             <Link href="/" className="hover:text-amber-900 underline">
               Início
             </Link>
-            <Link href="/produtos" className="hover:text-amber-900 underline">
+            <Link href="/loja" className="hover:text-amber-900 underline">
               Produtos
             </Link>
             <Link href="/rastreamento" className="hover:text-amber-900 underline">
