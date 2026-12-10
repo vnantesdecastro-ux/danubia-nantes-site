@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import AdminNav from '@/components/AdminNav'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
 
@@ -121,43 +122,7 @@ export default function AdminPage() {
         </div>
       </header>
 
-      {/* Menu Admin */}
-      <nav className="bg-white border-b">
-        <div className="container mx-auto px-4">
-          <div className="flex gap-6">
-            <Link
-              href="/admin"
-              className="px-4 py-3 text-sm font-medium text-amber-600 border-b-2 border-amber-600"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/admin/produtos"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Produtos
-            </Link>
-            <Link
-              href="/admin/pedidos"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Pedidos
-            </Link>
-            <Link
-              href="/admin/financeiro"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Financeiro
-            </Link>
-            <Link
-              href="/admin/paginas"
-              className="px-4 py-3 text-sm font-medium text-gray-700 hover:text-amber-600 transition-colors"
-            >
-              Páginas
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <AdminNav current="/admin" />
 
       {/* Conteúdo */}
       <main className="container mx-auto px-4 py-8">
@@ -214,6 +179,12 @@ export default function AdminPage() {
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Ver Pedidos
+            </Link>
+            <Link
+              href="/admin/cupons"
+              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Cupons de influenciadoras
             </Link>
             <Link
               href="/admin/paginas"

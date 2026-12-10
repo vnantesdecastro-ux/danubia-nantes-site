@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseProductImages } from '@/lib/format'
 import { requireAuth } from '@/lib/auth-server'
+import { omitCommissionFields } from '@/lib/order-public'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,15 +22,17 @@ export async function GET(request: Request): Promise<Response> {
     })
 
     return NextResponse.json(
-      orders.map((order) => ({
-        ...order,
-        items: order.items.map((item) => ({
-          ...item,
-          name: item.product.name,
-          slug: item.product.slug,
-          images: parseProductImages(item.product.images),
-        })),
-      }))
+      orders.map((order) =>
+        omitCommissionFields({
+          ...order,
+          items: order.items.map((item) => ({
+            ...item,
+            name: item.product.name,
+            slug: item.product.slug,
+            images: parseProductImages(item.product.images),
+          })),
+        })
+      )
     )
   } catch (error: any) {
     console.error('Error fetching orders:', error)

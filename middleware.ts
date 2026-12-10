@@ -1,30 +1,48 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AUTH_COOKIE, verifyAuthToken } from './lib/jwt'
+import { isValidCouponCode, normalizeCouponCode } from './lib/coupon-math'
+import { REF_COOKIE, REF_MAX_AGE_SECONDS } from './lib/ref-cookie'
+
+function withRefCookie(request: NextRequest, response: NextResponse) {
+  const ref = request.nextUrl.searchParams.get('ref')
+  if (!ref) return response
+
+  const code = normalizeCouponCode(ref)
+  if (!isValidCouponCode(code)) return response
+
+  response.cookies.set(REF_COOKIE, code, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: REF_MAX_AGE_SECONDS,
+    path: '/',
+  })
+  return response
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  let response = NextResponse.next()
 
-  if (!pathname.startsWith('/admin')) {
-    return NextResponse.next()
-  }
-
-  const token = request.cookies.get(AUTH_COOKIE)?.value
-  if (!token) {
-    return NextResponse.redirect(new URL('/login?admin=1', request.url))
-  }
-
-  try {
-    const payload = await verifyAuthToken(token)
-    if (!payload.isAdmin) {
-      return NextResponse.redirect(new URL('/', request.url))
+  if (pathname.startsWith('/admin')) {
+    const token = request.cookies.get(AUTH_COOKIE)?.value
+    if (!token) {
+      response = NextResponse.redirect(new URL('/login?admin=1', request.url))
+    } else {
+      try {
+        const payload = await verifyAuthToken(token)
+        if (!payload.isAdmin) {
+          response = NextResponse.redirect(new URL('/', request.url))
+        }
+      } catch {
+        response = NextResponse.redirect(new URL('/login?admin=1', request.url))
+      }
     }
-  } catch {
-    return NextResponse.redirect(new URL('/login?admin=1', request.url))
   }
 
-  return NextResponse.next()
+  return withRefCookie(request, response)
 }
 
 export const config = {
-  matcher: '/admin/:path*',
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 }

@@ -12,6 +12,7 @@
     "db:studio": "prisma studio",
     "db:create-tables": "node scripts/create-tables.js",
     "db:sync": "node scripts/ensure-columns.js",
+    "db:prod": "node scripts/prod-db-sync.js",
     "create-user": "tsx scripts/create-user.ts",
     "test-email": "tsx scripts/test-email.ts",
     "tunnel": "node scripts/start-tunnel.js",

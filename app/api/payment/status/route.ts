@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, Payment } from 'mercadopago'
 import { prisma } from '@/lib/prisma'
 import { isPaidOrder, mapMercadoPagoStatus } from '@/lib/format'
+import { applyPaymentUpdate } from '@/lib/order-payment'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,14 +59,7 @@ export async function GET(request: Request) {
     }
 
     const mapped = mapMercadoPagoStatus(found.status)
-    await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paymentStatus: mapped.paymentStatus,
-        status: mapped.orderStatus,
-        paymentId: String(found.id || order.paymentId || ''),
-      },
-    })
+    await applyPaymentUpdate(orderId, mapped, found.id ? String(found.id) : order.paymentId)
 
     return NextResponse.json({
       status: found.status,

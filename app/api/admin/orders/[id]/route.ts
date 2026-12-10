@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth-server'
 import { sendEmail } from '@/lib/email'
 import { sendWhatsAppMessage } from '@/lib/whatsapp'
+import { syncCommissionWithPayment } from '@/lib/order-payment'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,6 +48,7 @@ export async function PATCH(
       where: { id },
       data: { status },
     })
+    await syncCommissionWithPayment(id)
 
     const customerName = order.customerName || order.address.name || 'Cliente'
     const customerEmail = order.customerEmail || order.address.email

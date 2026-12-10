@@ -25,7 +25,8 @@ Crie o primeiro admin com `npx tsx scripts/create-admin.ts <senha>`, depois aces
 
 - Catálogo, carrinho, checkout, PIX/cartão (Mercado Pago)
 - Área do cliente, recuperação de senha, login Google
-- Painel admin: produtos, pedidos, financeiro, rastreio
+- Painel admin: produtos, pedidos, financeiro, cupons de influenciadora, rastreio
+- Cupom de influenciadora: ver [COMO_USAR_CUPONS.md](COMO_USAR_CUPONS.md)
 - Páginas Sobre, Contato, termos e 404
 - Upload de imagens: pasta `public/uploads` no computador; **Vercel Blob** em produção (`BLOB_READ_WRITE_TOKEN`)
 

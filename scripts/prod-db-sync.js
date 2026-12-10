@@ -31,7 +31,7 @@ if (!isPostgres) {
 }
 
 const prismaBin = path.join(__dirname, '..', 'node_modules', '.bin', 'prisma')
-const result = spawnSync(prismaBin, ['db', 'push', '--skip-generate'], {
+const result = spawnSync(prismaBin, ['db', 'push'], {
   stdio: 'inherit',
   shell: true,
 })

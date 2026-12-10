@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, Preference } from 'mercadopago'
 import { prisma } from '@/lib/prisma'
 import { getSiteUrl } from '@/lib/format'
+import { buildMercadoPagoItems } from '@/lib/coupon-math'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,27 +15,21 @@ function mpClient() {
 
 function buildItems(order: {
   shipping: number
+  discountAmount?: number | null
   items: { productId: string; quantity: number; price: number; product: { name: string } }[]
 }) {
-  const items = order.items.map((item) => ({
-    id: item.productId,
-    title: item.product.name,
-    quantity: item.quantity,
-    unit_price: item.price,
-    currency_id: 'BRL',
-  }))
-
-  if (order.shipping > 0) {
-    items.push({
-      id: 'frete',
-      title: 'Frete',
-      quantity: 1,
-      unit_price: order.shipping,
-      currency_id: 'BRL',
-    })
-  }
-
-  return items
+  // O valor cobrado é o total do pedido (já com desconto, se houver).
+  // Não há split: 100% cai na conta Mercado Pago da loja.
+  return buildMercadoPagoItems({
+    items: order.items.map((item) => ({
+      id: item.productId,
+      title: item.product.name,
+      quantity: item.quantity,
+      unitPrice: item.price,
+    })),
+    shipping: order.shipping,
+    discount: order.discountAmount || 0,
+  })
 }
 
 export async function POST(request: Request) {

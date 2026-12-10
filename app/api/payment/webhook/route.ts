@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { mapMercadoPagoStatus } from '@/lib/format'
 import { sendEmail, getPaymentConfirmedEmailTemplate, getNewOrderEmailTemplate } from '@/lib/email'
 import { sendWhatsAppMessage, formatPaymentConfirmedWhatsAppMessage } from '@/lib/whatsapp'
+import { applyPaymentUpdate } from '@/lib/order-payment'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,14 +33,7 @@ export async function POST(request: Request) {
 
     const mapped = mapMercadoPagoStatus(paymentData.status)
 
-    await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paymentStatus: mapped.paymentStatus,
-        status: mapped.orderStatus,
-        paymentId: String(data.id),
-      },
-    })
+    await applyPaymentUpdate(orderId, mapped, String(data.id))
 
     if (mapped.paymentStatus !== 'paid') {
       return NextResponse.json({ received: true })
@@ -81,6 +75,9 @@ export async function POST(request: Request) {
       items,
       subtotal: order.subtotal,
       shipping: order.shipping,
+      discount: order.discountAmount,
+      couponCode: order.couponCode,
+      commissionAmount: order.commissionAmount,
       total: order.total,
       paymentMethod: order.paymentMethod || 'PIX',
     }

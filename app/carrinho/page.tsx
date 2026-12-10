@@ -1,16 +1,23 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import ProductImage from '@/components/ProductImage'
 import toast from 'react-hot-toast'
 import { useCartStore } from '@/store/cart-store'
 import { formatPrice } from '@/lib/utils'
+import CouponField, { type AppliedCoupon } from '@/components/CouponField'
 
 export default function CartPage() {
   const router = useRouter()
   const { items, updateQuantity, removeItem, getTotal, clearCart, getItemCount } = useCartStore()
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    setReady(true)
+  }, [])
 
   const handleCheckout = () => {
     if (items.length === 0) {
@@ -18,6 +25,14 @@ export default function CartPage() {
       return
     }
     router.push('/checkout')
+  }
+
+  if (!ready) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center">Carregando...</div>
+      </div>
+    )
   }
 
   if (items.length === 0) {
@@ -50,7 +65,10 @@ export default function CartPage() {
     )
   }
 
-  const subtotal = getTotal()
+  const cartSubtotal = getTotal()
+  const subtotal = coupon?.serverSubtotal ?? cartSubtotal
+  const discount = coupon?.discountAmount || 0
+  const total = Math.round((subtotal - discount) * 100) / 100
 
   return (
     <div className="container mx-auto px-4 py-4 sm:py-8">
@@ -136,11 +154,22 @@ export default function CartPage() {
           <div className="bg-white rounded-lg shadow p-6 sticky top-4">
             <h2 className="text-xl font-bold text-gray-900 mb-6">Resumo do Pedido</h2>
 
+            <CouponField
+              items={items.map((item) => ({ id: item.id, quantity: item.quantity }))}
+              onChange={({ coupon: next }) => setCoupon(next)}
+            />
+
             <div className="space-y-4 mb-6">
               <div className="flex justify-between text-gray-600">
                 <span>Subtotal ({getItemCount()} {getItemCount() === 1 ? 'item' : 'itens'})</span>
                 <span className="font-semibold">{formatPrice(subtotal)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-green-700">
+                  <span>Desconto</span>
+                  <span>- {formatPrice(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-gray-600">
                 <span>Frete</span>
                 <span className="text-sm text-gray-500">Calculado no checkout</span>
@@ -148,7 +177,7 @@ export default function CartPage() {
               <div className="border-t pt-4">
                 <div className="flex justify-between text-lg font-bold text-gray-900">
                   <span>Total</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span>{formatPrice(total)}</span>
                 </div>
               </div>
             </div>
