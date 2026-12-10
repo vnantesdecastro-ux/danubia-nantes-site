@@ -43,7 +43,7 @@ export async function GET(
   } catch (error: any) {
     console.error('Error fetching order:', error)
     return NextResponse.json(
-      { error: 'Erro ao buscar pedido', details: error.message },
+      { error: 'Erro ao buscar pedido' },
       { status: 500 }
     )
   }

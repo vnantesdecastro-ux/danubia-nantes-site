@@ -31,13 +31,44 @@ export async function applyPaymentUpdate(
   mapped: { paymentStatus: string; orderStatus: 'PENDING' | 'CONFIRMED' | 'CANCELLED' },
   paymentId?: string | null
 ) {
+  const existing = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, paymentStatus: true },
+  })
+  if (!existing) return { found: false, becamePaid: false }
+
+  const nextPaid = mapped.paymentStatus === 'paid'
+  const alreadyPaid = existing.paymentStatus === 'paid'
+  const paymentPatch = paymentId ? { paymentId: String(paymentId) } : {}
+
+  if (alreadyPaid && (nextPaid || mapped.paymentStatus === 'pending')) {
+    if (paymentId) {
+      await prisma.order.update({ where: { id: orderId }, data: paymentPatch })
+    }
+    return { found: true, becamePaid: false }
+  }
+
+  if (nextPaid) {
+    const claimed = await prisma.order.updateMany({
+      where: { id: orderId, paymentStatus: { not: 'paid' } },
+      data: {
+        paymentStatus: 'paid',
+        status: mapped.orderStatus,
+        ...paymentPatch,
+      },
+    })
+    if (claimed.count !== 1) return { found: true, becamePaid: false }
+    await syncCommissionWithPayment(orderId)
+    return { found: true, becamePaid: true }
+  }
+
   await prisma.order.update({
     where: { id: orderId },
     data: {
       paymentStatus: mapped.paymentStatus,
       status: mapped.orderStatus,
-      ...(paymentId ? { paymentId: String(paymentId) } : {}),
+      ...paymentPatch,
     },
   })
-  await syncCommissionWithPayment(orderId)
+  return { found: true, becamePaid: false }
 }

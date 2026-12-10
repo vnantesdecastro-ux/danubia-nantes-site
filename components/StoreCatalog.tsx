@@ -79,8 +79,12 @@ function StoreCatalogContent() {
       </div>
 
       <div className="mb-8">
+        <label htmlFor="catalog-search" className="sr-only">
+          Buscar na loja
+        </label>
         <input
-          type="text"
+          id="catalog-search"
+          type="search"
           placeholder="Buscar na loja"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -90,7 +94,14 @@ function StoreCatalogContent() {
 
       {filteredProducts.length === 0 ? (
         <div className="surface-card px-6 py-16 text-center">
-          <p className="text-stone-600">Nenhum produto encontrado.</p>
+          <p className="font-display text-2xl text-stone-900">
+            {search ? 'Nenhum produto encontrado' : 'O catálogo está vazio'}
+          </p>
+          <p className="mt-2 text-stone-600">
+            {search
+              ? 'Tente outro nome ou veja todas as peças.'
+              : 'As peças aparecem aqui assim que forem publicadas.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">

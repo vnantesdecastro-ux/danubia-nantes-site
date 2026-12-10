@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import AdminNav from '@/components/AdminNav'
 import toast from 'react-hot-toast'
-import { getAuthToken } from '@/lib/auth-client'
+import { authFetch } from '@/lib/auth-client'
 import { PAGE_LABELS, SITE_PAGE_SLUGS, type SitePageSlug } from '@/lib/site-page-data'
 
 export default function AdminPagesPage() {
@@ -46,13 +46,10 @@ export default function AdminPagesPage() {
     event.preventDefault()
     setSaving(true)
     try {
-      const token = getAuthToken()
-      const response = await fetch(`/api/admin/pages/${slug}`, {
+      const response = await authFetch(`/api/admin/pages/${slug}`, {
         method: 'PUT',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ title, subtitle, body, whatsapp }),
       })

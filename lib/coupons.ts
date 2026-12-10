@@ -100,18 +100,25 @@ export async function priceItems(db: Db, rawItems: unknown) {
 
   for (const item of items) {
     const product = byId.get(item.id)
-    if (!product) throw new CouponError('Um dos produtos não está mais disponível.')
+    const active = product?.isActive as unknown
+    if (!product || active === false || active === 0 || active === '0') {
+      throw new CouponError('Um dos produtos não está mais disponível.')
+    }
+    const tracked = product.trackQuantity as unknown
+    const tracksStock = tracked !== false && tracked !== 0 && tracked !== '0'
+    if (tracksStock && product.quantity < item.quantity) {
+      throw new CouponError(`Estoque insuficiente para ${product.name}.`)
+    }
     const unitCents = toCents(product.price)
     const lineCents = unitCents * item.quantity
     subtotalCents += lineCents
-    const tracked = product.trackQuantity as unknown
     lines.push({
       productId: product.id,
       name: product.name,
       quantity: item.quantity,
       price: fromCents(unitCents),
       subtotal: fromCents(lineCents),
-      trackQuantity: tracked !== false && tracked !== 0 && tracked !== '0',
+      trackQuantity: tracksStock,
     })
   }
 

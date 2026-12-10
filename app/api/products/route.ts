@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { searchContains } from '@/lib/db-url'
 import { formatProduct, stringifyProductImages } from '@/lib/format'
 import { getAuthUser, requireAdmin } from '@/lib/auth-server'
+import { productSchema, zodMessage } from '@/lib/validators'
 import { randomUUID } from 'crypto'
 import { slugify } from '@/lib/utils'
 
@@ -39,10 +40,7 @@ export async function GET(request: Request) {
     return NextResponse.json(products.map(formatProduct))
   } catch (error: any) {
     console.error('Error fetching products:', error)
-    return NextResponse.json(
-      { error: 'Erro ao buscar produtos', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao buscar produtos' }, { status: 500 })
   }
 }
 
@@ -51,10 +49,11 @@ export async function POST(request: Request) {
     const { error } = await requireAdmin(request)
     if (error) return error
 
-    const body = await request.json()
-    if (!body.name || !body.description || body.price == null) {
-      return NextResponse.json({ error: 'Nome, descrição e preço são obrigatórios' }, { status: 400 })
+    const parsed = productSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
     }
+    const body = parsed.data
 
     const product = await prisma.product.create({
       data: {
@@ -65,7 +64,7 @@ export async function POST(request: Request) {
         price: Number(body.price),
         comparePrice: body.comparePrice ? Number(body.comparePrice) : null,
         sku: body.sku || null,
-        quantity: parseInt(body.quantity, 10) || 0,
+        quantity: body.quantity ?? 0,
         trackQuantity: body.trackQuantity !== false,
         weight: body.weight ? Number(body.weight) : null,
         length: body.length ? Number(body.length) : null,
@@ -81,9 +80,6 @@ export async function POST(request: Request) {
     return NextResponse.json(formatProduct(product), { status: 201 })
   } catch (error: any) {
     console.error('Error creating product:', error)
-    return NextResponse.json(
-      { error: 'Erro ao criar produto', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao criar produto' }, { status: 500 })
   }
 }

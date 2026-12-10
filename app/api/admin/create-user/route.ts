@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth-server'
+import { adminUserSchema, zodMessage } from '@/lib/validators'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,10 +11,11 @@ export async function POST(request: Request) {
     const { error } = await requireAdmin(request)
     if (error) return error
 
-    const { email, password, name } = await request.json()
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Email e senha são obrigatórios' }, { status: 400 })
+    const parsed = adminUserSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
     }
+    const { email, password, name } = parsed.data
 
     const emailLower = email.toLowerCase()
     const hashedPassword = await bcrypt.hash(password, 12)
@@ -39,9 +41,6 @@ export async function POST(request: Request) {
     }, { status: existingUser ? 200 : 201 })
   } catch (error: any) {
     console.error('Error creating admin:', error)
-    return NextResponse.json(
-      { error: 'Erro ao criar usuário admin', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao criar usuário admin' }, { status: 500 })
   }
 }

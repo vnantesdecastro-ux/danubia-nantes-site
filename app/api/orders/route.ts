@@ -11,6 +11,9 @@ import { fromCents } from '@/lib/coupon-math'
 import { CouponError, priceOrder } from '@/lib/coupons'
 import { REF_COOKIE } from '@/lib/ref-cookie'
 import { omitCommissionFields } from '@/lib/order-public'
+import { quoteShipping } from '@/lib/shipping'
+import { tooManyRequests } from '@/lib/rate-limit'
+import { orderSchema, zodMessage } from '@/lib/validators'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,44 +30,41 @@ function serializeOrder(order: any) {
 }
 
 export async function POST(request: Request) {
+  const limited = tooManyRequests(request, 'order', 20, 10 * 60 * 1000)
+  if (limited) return limited
+
   try {
-    const body = await request.json()
-    const {
-      userId,
-      items,
-      address,
-      paymentMethod,
-      shipping,
-      shippingMethod,
-    } = body
-
-    if (!items || items.length === 0) {
-      return NextResponse.json({ error: 'Carrinho vazio' }, { status: 400 })
+    const body = await request.json().catch(() => null)
+    const parsed = orderSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
     }
 
-    if (!address?.street || !address.number || !address.neighborhood || !address.city || !address.state || !address.zipCode) {
-      return NextResponse.json({ error: 'Dados do endereço incompletos' }, { status: 400 })
-    }
-
-    if (!paymentMethod) {
-      return NextResponse.json({ error: 'Método de pagamento é obrigatório' }, { status: 400 })
-    }
-
-    if (typeof shipping !== 'number' || !Number.isFinite(shipping) || shipping < 0) {
-      return NextResponse.json({ error: 'Valor de frete inválido' }, { status: 400 })
-    }
-
+    const { items, address, paymentMethod, shippingMethod } = parsed.data
     const authUser = await getAuthUser(request)
-    const finalUserId = authUser?.id || userId || null
-    const cleanZipCode = address.zipCode.toString().replace(/\D/g, '')
+    const finalUserId = authUser?.id || null
+    const cleanZipCode = address.zipCode.replace(/\D/g, '')
+    if (cleanZipCode.length !== 8) {
+      return NextResponse.json({ error: 'CEP inválido' }, { status: 400 })
+    }
+
+    const units = items.reduce((sum, item) => sum + item.quantity, 0)
+    const quote = await quoteShipping(cleanZipCode, units * 0.3)
+    const chosen = quote.opcoes.find((option) => option.codigo === shippingMethod)
+    if (quote.error || !chosen) {
+      return NextResponse.json(
+        { error: quote.error || 'Opção de frete inválida. Calcule o frete novamente.' },
+        { status: 400 }
+      )
+    }
     const orderNumber = generateOrderNumber()
     const cookieStore = await cookies()
     const cookieCode = cookieStore.get(REF_COOKIE)?.value || ''
-    const hasExplicitCoupon = Object.prototype.hasOwnProperty.call(body, 'couponCode')
-    const rawCode = hasExplicitCoupon ? String(body.couponCode || '') : cookieCode
+    const hasExplicitCoupon = parsed.data.couponCode !== undefined
+    const rawCode = hasExplicitCoupon ? parsed.data.couponCode || '' : cookieCode
 
     const created = await prisma.$transaction(async (tx) => {
-      const priced = await priceOrder(tx, items, rawCode, shipping)
+      const priced = await priceOrder(tx, items, rawCode, chosen.valor)
 
       const createdAddress = await tx.address.create({
         data: {
@@ -121,10 +121,13 @@ export async function POST(request: Request) {
 
       for (const line of priced.lines) {
         if (line.trackQuantity) {
-          await tx.product.update({
-            where: { id: line.productId },
+          const updated = await tx.product.updateMany({
+            where: { id: line.productId, quantity: { gte: line.quantity } },
             data: { quantity: { decrement: line.quantity } },
           })
+          if (updated.count !== 1) {
+            throw new CouponError(`Estoque insuficiente para ${line.name}.`)
+          }
         }
       }
 
@@ -193,10 +196,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
     console.error('Error creating order:', error)
-    return NextResponse.json(
-      { error: 'Erro ao criar pedido', details: error.message || 'Erro desconhecido' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao criar pedido' }, { status: 500 })
   }
 }
 
@@ -224,9 +224,6 @@ export async function GET(request: Request) {
     )
   } catch (error: any) {
     console.error('Error fetching orders:', error)
-    return NextResponse.json(
-      { error: 'Erro ao buscar pedidos', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao buscar pedidos' }, { status: 500 })
   }
 }

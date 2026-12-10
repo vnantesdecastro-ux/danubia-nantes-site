@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { formatProduct, stringifyProductImages } from '@/lib/format'
 import { requireAdmin } from '@/lib/auth-server'
+import { productSchema, zodMessage } from '@/lib/validators'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,7 +41,11 @@ export async function PUT(
     if (error) return error
 
     const { slug } = await params
-    const body = await request.json()
+    const parsed = productSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
+    }
+    const body = parsed.data
 
     const existing = await prisma.product.findFirst({ where: { slug } })
     if (!existing) {
@@ -56,7 +61,7 @@ export async function PUT(
         price: Number(body.price),
         comparePrice: body.comparePrice ? Number(body.comparePrice) : null,
         sku: body.sku || null,
-        quantity: body.quantity !== undefined ? parseInt(body.quantity, 10) : existing.quantity,
+        quantity: body.quantity !== undefined ? body.quantity : existing.quantity,
         trackQuantity: body.trackQuantity !== false,
         weight: body.weight ? Number(body.weight) : null,
         length: body.length ? Number(body.length) : null,

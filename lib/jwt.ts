@@ -50,3 +50,10 @@ export async function verifyAuthToken(token: string): Promise<AuthTokenPayload> 
 }
 
 export const AUTH_COOKIE = 'auth-token'
+
+export const ADMIN_SESSION_SECONDS = 60 * 60 * 24 * 7
+export const CUSTOMER_SESSION_SECONDS = 60 * 60 * 24 * 30
+
+export function sessionExpiresIn(kind: 'admin' | 'customer') {
+  return kind === 'admin' ? '7d' : '30d'
+}

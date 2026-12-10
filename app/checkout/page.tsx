@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import { useCartStore } from '@/store/cart-store'
 import { formatPrice } from '@/lib/utils'
-import { getAuthToken } from '@/lib/auth-client'
+import { authFetch } from '@/lib/auth-client'
 import CouponField, { type AppliedCoupon } from '@/components/CouponField'
 
 interface ShippingOption {
@@ -190,15 +190,9 @@ export default function CheckoutPage() {
       const shipping = selectedShipping.valor
       const total = Math.round((subtotal - discount + shipping) * 100) / 100
 
-      const token = getAuthToken()
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`
-      }
-
-      const response = await fetch('/api/orders', {
+      const response = await authFetch('/api/orders', {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: items.map((item) => ({
             id: item.id,
@@ -266,16 +260,12 @@ export default function CheckoutPage() {
       } else if (paymentMethod === 'credit_card' || paymentMethod === 'debit_card') {
         // Criar pagamento no Mercado Pago e redirecionar
         try {
-          console.log('Criando pagamento no Mercado Pago para pedido:', data.orderId)
-          
-          const paymentResponse = await fetch('/api/payment/mercadopago', {
+          const paymentResponse = await authFetch('/api/payment/mercadopago', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ orderId: data.orderId, paymentMethod: paymentMethod }),
           })
-          
-          console.log('Resposta do Mercado Pago:', paymentResponse.status, paymentResponse.statusText)
-          
+
           if (!paymentResponse.ok) {
             const errorText = await paymentResponse.text()
             let errorData
@@ -291,16 +281,13 @@ export default function CheckoutPage() {
           }
 
           const paymentData = await paymentResponse.json()
-          console.log('Dados do pagamento recebidos:', paymentData)
-          
+
           if (!paymentData.init_point) {
-            console.error('init_point não retornado:', paymentData)
             toast.error('Erro ao obter link de pagamento')
             router.push(`/minha-conta/pedidos/${data.orderId}`)
             return
           }
 
-          console.log('Redirecionando para:', paymentData.init_point)
           toast.success('Redirecionando para o pagamento...', { duration: 2000 })
           
           // Pequeno delay para garantir que o toast seja exibido
@@ -352,10 +339,12 @@ export default function CheckoutPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-6">Dados Pessoais</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Nome Completo *
+                  <label htmlFor="checkout-name" className="block text-sm font-medium text-gray-700 mb-2">
+                    Nome completo *
                   </label>
                   <input
+                    id="checkout-name"
+                    autoComplete="name"
                     type="text"
                     required
                     value={formData.name}
@@ -364,10 +353,12 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email *
+                  <label htmlFor="checkout-email" className="block text-sm font-medium text-gray-700 mb-2">
+                    E-mail *
                   </label>
                   <input
+                    id="checkout-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={formData.email}
@@ -376,10 +367,12 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="checkout-phone" className="block text-sm font-medium text-gray-700 mb-2">
                     Telefone *
                   </label>
                   <input
+                    id="checkout-phone"
+                    autoComplete="tel"
                     type="tel"
                     required
                     value={formData.phone}

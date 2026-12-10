@@ -5,6 +5,7 @@ import { mapMercadoPagoStatus } from '@/lib/format'
 import { sendEmail, getPaymentConfirmedEmailTemplate, getNewOrderEmailTemplate } from '@/lib/email'
 import { sendWhatsAppMessage, formatPaymentConfirmedWhatsAppMessage } from '@/lib/whatsapp'
 import { applyPaymentUpdate } from '@/lib/order-payment'
+import { paymentCoversOrder, verifyWebhookSignature } from '@/lib/mercadopago-webhook'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,26 +17,35 @@ function mpPayment() {
   )
 }
 
+function notificationIds(request: Request, body: { data?: { id?: string | number } }) {
+  const url = new URL(request.url)
+  const queryId = url.searchParams.get('data.id') || url.searchParams.get('id') || ''
+  const bodyId = body?.data?.id != null ? String(body.data.id) : ''
+  return { paymentId: bodyId || queryId, ids: [queryId, bodyId].filter(Boolean) }
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { type, data } = body
+    const body = await request.json().catch(() => ({}))
+    const { paymentId, ids } = notificationIds(request, body)
+    const signature = verifyWebhookSignature(request, ids)
+    if (!signature.ok) {
+      return NextResponse.json({ error: 'Assinatura inválida' }, { status: 401 })
+    }
 
-    if (type !== 'payment' || !data?.id) {
+    const type = body?.type || new URL(request.url).searchParams.get('type') || new URL(request.url).searchParams.get('topic')
+    if ((type && type !== 'payment') || !paymentId) {
       return NextResponse.json({ received: true })
     }
 
-    const paymentData = await mpPayment().get({ id: data.id })
+    if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+      console.error('[mercadopago] MERCADOPAGO_ACCESS_TOKEN ausente. Webhook ignorado.')
+      return NextResponse.json({ received: true })
+    }
+
+    const paymentData = await mpPayment().get({ id: paymentId })
     const orderId = paymentData.external_reference
     if (!orderId) {
-      return NextResponse.json({ received: true })
-    }
-
-    const mapped = mapMercadoPagoStatus(paymentData.status)
-
-    await applyPaymentUpdate(orderId, mapped, String(data.id))
-
-    if (mapped.paymentStatus !== 'paid') {
       return NextResponse.json({ received: true })
     }
 
@@ -46,8 +56,23 @@ export async function POST(request: Request) {
         items: { include: { product: true } },
       },
     })
-
     if (!order) {
+      return NextResponse.json({ received: true })
+    }
+
+    const mapped = mapMercadoPagoStatus(paymentData.status)
+    if (mapped.paymentStatus === 'paid' && !paymentCoversOrder(paymentData, order.total)) {
+      console.error('[mercadopago] Pagamento não confere com o total do pedido.', {
+        orderId,
+        orderTotal: order.total,
+        transactionAmount: paymentData.transaction_amount,
+        currency: paymentData.currency_id,
+      })
+      return NextResponse.json({ received: true })
+    }
+
+    const update = await applyPaymentUpdate(orderId, mapped, paymentData.id ? String(paymentData.id) : paymentId)
+    if (!update.becamePaid) {
       return NextResponse.json({ received: true })
     }
 

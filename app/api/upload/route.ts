@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Nenhum arquivo enviado' }, { status: 400 })
     }
 
-    const validationError = validateImageFile(file)
+    const validationError = await validateImageFile(file)
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 })
     }
@@ -25,9 +25,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, url, fileName: url.split('/').pop() })
   } catch (error: any) {
     console.error('Erro ao fazer upload:', error)
-    return NextResponse.json(
-      { error: 'Erro ao fazer upload da imagem', details: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao fazer upload da imagem' }, { status: 500 })
   }
 }

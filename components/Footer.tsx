@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import FooterWhatsapp from '@/components/FooterWhatsapp'
 
 export default function Footer() {
   return (
@@ -11,6 +12,7 @@ export default function Footer() {
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
               Miniaturas de carros e canecas feitas com cuidado, para presente ou coleção.
             </p>
+            <FooterWhatsapp />
           </div>
 
           <div>

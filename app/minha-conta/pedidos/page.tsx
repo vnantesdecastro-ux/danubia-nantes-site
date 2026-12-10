@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
-import { getAuthToken, getUser } from '@/lib/auth-client'
+import { authFetch } from '@/lib/auth-client'
 
 interface Order {
   id: string
@@ -24,28 +24,17 @@ export default function MyOrdersPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const user = getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
     fetchOrders()
   }, [router])
 
   const fetchOrders = async () => {
     try {
-      const token = getAuthToken()
-      if (!token) {
+      const response = await authFetch('/api/orders/my-orders')
+
+      if (response.status === 401) {
         router.push('/login')
         return
       }
-
-      const response = await fetch('/api/orders/my-orders', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      })
 
       if (!response.ok) {
         throw new Error('Erro ao buscar pedidos')

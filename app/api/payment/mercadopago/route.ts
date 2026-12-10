@@ -3,6 +3,10 @@ import { MercadoPagoConfig, Preference } from 'mercadopago'
 import { prisma } from '@/lib/prisma'
 import { getSiteUrl } from '@/lib/format'
 import { buildMercadoPagoItems } from '@/lib/coupon-math'
+import { getAuthUser } from '@/lib/auth-server'
+import { canReadOrder } from '@/lib/order-access'
+import { paymentRequestSchema, zodMessage } from '@/lib/validators'
+import { tooManyRequests } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,12 +37,16 @@ function buildItems(order: {
 }
 
 export async function POST(request: Request) {
-  try {
-    const { orderId, paymentMethod } = await request.json()
+  const limited = tooManyRequests(request, 'payment', 30, 10 * 60 * 1000)
+  if (limited) return limited
 
-    if (!orderId) {
-      return NextResponse.json({ error: 'Order ID é obrigatório' }, { status: 400 })
+  try {
+    const body = await request.json().catch(() => null)
+    const parsed = paymentRequestSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
     }
+    const { orderId, paymentMethod } = parsed.data
 
     if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
       return NextResponse.json({ error: 'Mercado Pago não configurado' }, { status: 503 })
@@ -54,6 +62,15 @@ export async function POST(request: Request) {
 
     if (!order) {
       return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
+    }
+
+    const authUser = await getAuthUser(request)
+    if (!canReadOrder(authUser, order)) {
+      return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
+    }
+
+    if (!paymentMethod) {
+      return NextResponse.json({ error: 'Método de pagamento inválido' }, { status: 400 })
     }
 
     const siteUrl = getSiteUrl()
@@ -79,10 +96,6 @@ export async function POST(request: Request) {
               excluded_payment_types: [{ id: 'debit_card' }, { id: 'ticket' }],
               installments: 12,
             }
-
-    if (!['pix', 'credit_card', 'debit_card'].includes(paymentMethod)) {
-      return NextResponse.json({ error: 'Método de pagamento inválido' }, { status: 400 })
-    }
 
     const preference = new Preference(mpClient())
     const response = await preference.create({
@@ -117,9 +130,6 @@ export async function POST(request: Request) {
     })
   } catch (error: any) {
     console.error('Error creating Mercado Pago payment:', error)
-    return NextResponse.json(
-      { error: 'Erro ao criar pagamento', details: error.message || 'Erro desconhecido' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erro ao criar pagamento' }, { status: 500 })
   }
 }

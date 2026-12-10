@@ -1,80 +1,23 @@
-# VARIÁVEIS DE AMBIENTE PARA COPIAR E COLAR NO VERCEL
-# Copie cada bloco abaixo e cole no Vercel
+# Modelo das variáveis da Vercel.
+# Copie os NOMES para o painel da Vercel e cole os valores a partir do seu .env local.
+# Não guarde segredo neste arquivo. O repositório é público.
 
-# ============================================
-# VARIÁVEL 1: DATABASE_URL
-# ============================================
-Nome: DATABASE_URL
-Valor: file:./prisma/dev.db
-Ambientes: ✅ Production ✅ Preview ✅ Development
+# DATABASE_URL          Postgres do Supabase (produção). Local: file:./prisma/dev.db
+# NEXTAUTH_SECRET       string longa e aleatória
+# JWT_SECRET            pode repetir o NEXTAUTH_SECRET
+# NEXTAUTH_URL          https://danubiapersonalizados.com.br
+# NEXT_PUBLIC_SITE_URL  https://danubiapersonalizados.com.br
+# ADMIN_EMAIL           e-mails admin separados por vírgula
+# NEXT_PUBLIC_GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET
+# MERCADOPAGO_ACCESS_TOKEN
+# MERCADOPAGO_PUBLIC_KEY
+# MERCADOPAGO_WEBHOOK_SECRET
+# EMAIL_HOST EMAIL_PORT EMAIL_USER EMAIL_PASS
+# WHATSAPP_ADMIN_PHONE
+# NEXT_PUBLIC_WHATSAPP_PHONE
+# CORREIOS_CEP_ORIGEM
+# BLOB_READ_WRITE_TOKEN
 
-# ============================================
-# VARIÁVEL 2: JWT_SECRET
-# ============================================
-Nome: JWT_SECRET
-Valor: default-secret-change-in-production
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 3: ADMIN_EMAIL
-# ============================================
-Nome: ADMIN_EMAIL
-Valor: victornantes509@gmail.com
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 4: MERCADOPAGO_ACCESS_TOKEN
-# ============================================
-Nome: MERCADOPAGO_ACCESS_TOKEN
-Valor: APP_USR-507886051131514-122515-37116b72e72012d31dbbcee0a18dc444-1322667471
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 5: GOOGLE_CLIENT_ID
-# ============================================
-Nome: GOOGLE_CLIENT_ID
-Valor: 646265205739-bf8rht374a5qlict9r707va74p3ibpma.apps.googleusercontent.com
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 6: GOOGLE_CLIENT_SECRET
-# ============================================
-Nome: GOOGLE_CLIENT_SECRET
-Valor: (VOCÊ PRECISA ADICIONAR MANUALMENTE - pegue do Google Cloud Console)
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 7: EMAIL_USER
-# ============================================
-Nome: EMAIL_USER
-Valor: vnantesdecastro@gmail.com
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 8: EMAIL_PASS
-# ============================================
-Nome: EMAIL_PASS
-Valor: uxahkhmhfyogbsrg
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 9: NEXT_PUBLIC_SITE_URL
-# ============================================
-Nome: NEXT_PUBLIC_SITE_URL
-Valor: https://danubiapersonalizados.com.br
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 10: EMAIL_HOST (Opcional, mas recomendado)
-# ============================================
-Nome: EMAIL_HOST
-Valor: smtp.gmail.com
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
-# ============================================
-# VARIÁVEL 11: EMAIL_PORT (Opcional, mas recomendado)
-# ============================================
-Nome: EMAIL_PORT
-Valor: 587
-Ambientes: ✅ Production ✅ Preview ✅ Development
-
+# Veja a lista comentada em .env.example.

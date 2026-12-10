@@ -1,18 +1,31 @@
 import { NextResponse } from 'next/server'
 import { sendEmail } from '@/lib/email'
+import { tooManyRequests } from '@/lib/rate-limit'
+import { contactSchema, zodMessage } from '@/lib/validators'
 
 export const dynamic = 'force-dynamic'
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 export async function POST(request: Request) {
+  const limited = tooManyRequests(request, 'contato', 5, 60 * 60 * 1000)
+  if (limited) return limited
+
   try {
-    const { name, email, message, website } = await request.json()
+    const parsed = contactSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
+    }
+    const { name, email, message, website } = parsed.data
 
     if (website) {
       return NextResponse.json({ ok: true })
-    }
-
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json({ error: 'Preencha nome, e-mail e mensagem' }, { status: 400 })
     }
 
     const to = process.env.ADMIN_EMAIL || process.env.EMAIL_USER
@@ -27,10 +40,10 @@ export async function POST(request: Request) {
       to,
       subject: `Contato do site — ${name}`,
       html: `
-        <p><strong>Nome:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Nome:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Mensagem:</strong></p>
-        <p>${String(message).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</p>
+        <p>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>
       `,
     })
 

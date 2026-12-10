@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     console.error('Error fetching orders:', error)
     return NextResponse.json(
-      { error: 'Erro ao buscar pedidos', details: error.message },
+      { error: 'Erro ao buscar pedidos' },
       { status: 500 }
     )
   }
