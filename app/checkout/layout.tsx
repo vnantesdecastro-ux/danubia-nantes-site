@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { pageMetadata } from '@/lib/seo'
+import { STORE_NAME } from '@/lib/brand'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Checkout',
-  description: 'Finalize seu pedido na Danúbia Nantes Personalizados.',
+  description: `Finalize seu pedido no ${STORE_NAME}.`,
   path: '/checkout',
   index: false,
 })

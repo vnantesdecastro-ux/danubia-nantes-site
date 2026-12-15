@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Toaster } from "react-hot-toast";
 import { getSiteUrl } from "@/lib/format";
+import { STORE_NAME } from "@/lib/brand";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -18,27 +19,38 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
+  applicationName: STORE_NAME,
   title: {
-    default: "Danúbia Nantes Personalizados | Miniaturas e Canecas",
-    template: "%s | Danúbia Nantes Personalizados",
+    default: `${STORE_NAME} | Miniaturas e Canecas`,
+    template: `%s | ${STORE_NAME}`,
   },
   description:
     "Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas. Produtos únicos com qualidade e cuidado especial.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Danúbia Nantes Personalizados",
+    title: STORE_NAME,
     description: "Miniaturas de carros e canecas personalizadas.",
     locale: "pt_BR",
     type: "website",
-    siteName: "Danúbia Nantes Personalizados",
+    siteName: STORE_NAME,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Danúbia Nantes Personalizados",
+    title: STORE_NAME,
     description: "Miniaturas de carros e canecas personalizadas.",
   },
+  appleWebApp: {
+    capable: true,
+    title: STORE_NAME,
+    statusBarStyle: "default",
+  },
   icons: {
-    icon: "/logo.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/logo-icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

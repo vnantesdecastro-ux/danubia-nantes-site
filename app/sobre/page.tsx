@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getSitePage } from '@/lib/site-pages'
 import { pageMetadata } from '@/lib/seo'
+import { STORE_NAME } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Sobre',
-  description: 'A história do ateliê Danúbia Nantes Personalizados, de miniaturas e canecas.',
+  description: `A história do ${STORE_NAME}, de miniaturas e canecas.`,
   path: '/sobre',
 })
 

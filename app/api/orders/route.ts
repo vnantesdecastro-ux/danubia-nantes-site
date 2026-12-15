@@ -14,6 +14,7 @@ import { omitCommissionFields } from '@/lib/order-public'
 import { quoteShipping } from '@/lib/shipping'
 import { tooManyRequests } from '@/lib/rate-limit'
 import { orderSchema, zodMessage } from '@/lib/validators'
+import { STORE_NAME } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
@@ -171,7 +172,7 @@ export async function POST(request: Request) {
       try {
         await sendEmail({
           to: adminEmail,
-          subject: `Novo Pedido #${orderNumber} - Danúbia Nantes`,
+          subject: `Novo Pedido #${orderNumber} - ${STORE_NAME}`,
           html: getNewOrderEmailTemplate(orderData),
         })
       } catch (error) {

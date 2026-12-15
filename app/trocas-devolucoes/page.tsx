@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import SitePageBody from '@/components/SitePageBody'
 import { getSitePage } from '@/lib/site-pages'
 import { pageMetadata } from '@/lib/seo'
+import { STORE_NAME } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = pageMetadata({
   title: 'Trocas e Devoluções',
-  description: 'Como pedir troca ou falar de um item com defeito na Danúbia Nantes Personalizados.',
+  description: `Como pedir troca ou falar de um item com defeito no ${STORE_NAME}.`,
   path: '/trocas-devolucoes',
 })
 

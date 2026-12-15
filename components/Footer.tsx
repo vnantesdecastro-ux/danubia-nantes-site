@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import FooterWhatsapp from '@/components/FooterWhatsapp'
+import LogoMark from '@/components/LogoMark'
+import { STORE_NAME } from '@/lib/brand'
 
 export default function Footer() {
   return (
@@ -7,8 +9,8 @@ export default function Footer() {
       <div className="container mx-auto px-4 py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-1">
-            <p className="font-display text-2xl">Danúbia Nantes</p>
-            <p className="mt-1 text-[11px] tracking-[0.28em] text-stone-400">PERSONALIZADOS</p>
+            <LogoMark className="h-12 w-12" />
+            <p className="mt-4 font-display text-2xl leading-tight">{STORE_NAME}</p>
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
               Miniaturas de carros e canecas feitas com cuidado, para presente ou coleção.
             </p>
@@ -80,7 +82,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-stone-500">
-          © {new Date().getFullYear()} Danúbia Nantes Personalizados
+          © {new Date().getFullYear()} {STORE_NAME}
         </div>
       </div>
     </footer>

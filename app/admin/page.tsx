@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminNav from '@/components/AdminNav'
 import toast from 'react-hot-toast'
 import { formatPrice } from '@/lib/utils'
+import { STORE_NAME } from '@/lib/brand'
 
 interface User {
   id: string
@@ -101,7 +102,8 @@ export default function AdminPage() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Painel Admin</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">Painel</p>
+              <h1 className="text-2xl font-bold text-gray-900">{STORE_NAME}</h1>
               <p className="text-sm text-gray-600">Bem-vindo, {user.name || user.email}</p>
             </div>
             <div className="flex items-center gap-4">

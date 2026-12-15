@@ -7,6 +7,7 @@ import { getAuthUser } from '@/lib/auth-server'
 import { canReadOrder } from '@/lib/order-access'
 import { paymentRequestSchema, zodMessage } from '@/lib/validators'
 import { tooManyRequests } from '@/lib/rate-limit'
+import { STORE_STATEMENT_DESCRIPTOR } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
           pending: `${siteUrl}/checkout/pendente?orderId=${orderId}`,
         },
         auto_return: 'approved',
-        statement_descriptor: 'DANUBIA NANTES',
+        statement_descriptor: STORE_STATEMENT_DESCRIPTOR,
         external_reference: orderId,
         notification_url: `${siteUrl}/api/payment/webhook`,
       },

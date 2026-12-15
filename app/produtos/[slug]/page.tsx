@@ -3,6 +3,7 @@ import ProductDetail from '@/components/ProductDetail'
 import { prisma } from '@/lib/prisma'
 import { getSiteUrl, parseProductImages } from '@/lib/format'
 import { pageMetadata } from '@/lib/seo'
+import { STORE_NAME } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,14 +31,14 @@ export async function generateMetadata({ params }: ProductParams): Promise<Metad
   if (!product) {
     return pageMetadata({
       title: 'Produto',
-      description: 'Produto da Danúbia Nantes Personalizados.',
+      description: `Produto do ${STORE_NAME}.`,
       path: `/produtos/${slug}`,
     })
   }
   const description = product.description.replace(/\s+/g, ' ').trim().slice(0, 160)
   return pageMetadata({
     title: product.name,
-    description: description || 'Peça personalizada da Danúbia Nantes.',
+    description: description || `Peça personalizada do ${STORE_NAME}.`,
     path: `/produtos/${product.slug}`,
   })
 }
@@ -52,6 +53,7 @@ export default async function ProductPage({ params }: ProductParams) {
         '@type': 'Product',
         name: product.name,
         description: product.description,
+        brand: { '@type': 'Brand', name: STORE_NAME },
         sku: product.sku || undefined,
         image: images.length > 0 ? images : undefined,
         offers: {

@@ -5,6 +5,7 @@ import { getSiteUrl } from '@/lib/format'
 import { createPasswordResetToken } from '@/lib/password-reset'
 import { tooManyRequests } from '@/lib/rate-limit'
 import { forgotPasswordSchema, zodMessage } from '@/lib/validators'
+import { STORE_NAME } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
       await sendEmail({
         to: user.email,
-        subject: 'Recuperação de Senha - Danúbia Nantes Personalizados',
+        subject: `Recuperação de Senha - ${STORE_NAME}`,
         html: `
           <p>Olá ${escapeHtml(user.name || 'Cliente')},</p>
           <p>Clique para redefinir sua senha (válido por 1 hora, um único uso):</p>

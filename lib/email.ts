@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { STORE_NAME } from '@/lib/brand'
 
 // Configurar transporter de email
 const transporter = nodemailer.createTransport({
@@ -40,7 +41,7 @@ export async function sendEmail({ to, subject, html }: EmailData) {
     }
 
     const info = await transporter.sendMail({
-      from: `"Danúbia Nantes Personalizados" <${process.env.EMAIL_USER}>`,
+      from: `"${STORE_NAME}" <${process.env.EMAIL_USER}>`,
       to,
       subject,
       html,
@@ -193,7 +194,7 @@ export function getNewOrderEmailTemplate(raw: {
 
         <div style="background-color: #f3f4f6; padding: 15px; text-align: center; border-radius: 0 0 8px 8px; margin-top: 20px;">
           <p style="margin: 0; color: #6b7280; font-size: 14px;">
-            Danúbia Nantes Personalizados<br>
+            ${STORE_NAME}<br>
             Sistema de Pedidos
           </p>
         </div>
@@ -304,7 +305,7 @@ export function getPaymentConfirmedEmailTemplate(data: {
         </div>
 
         <p style="margin-top: 30px; color: #6b7280; font-size: 14px;">
-          Obrigado por escolher a Danúbia Nantes Personalizados! 🎉
+          Obrigado por escolher o ${STORE_NAME}! 🎉
         </p>
       </div>
     </body>
@@ -349,12 +350,12 @@ export function getTrackingEmailTemplate(orderData: {
 
           <p>Você pode rastrear seu pedido no site dos Correios usando o código acima.</p>
 
-          <p>Obrigado por escolher a <strong>Danúbia Nantes Personalizados</strong>!</p>
+          <p>Obrigado por escolher o <strong>${STORE_NAME}</strong>!</p>
         </div>
 
         <div style="background-color: #f3f4f6; padding: 15px; text-align: center; border-radius: 0 0 8px 8px; margin-top: 20px;">
           <p style="margin: 0; color: #6b7280; font-size: 14px;">
-            Danúbia Nantes Personalizados<br>
+            ${STORE_NAME}<br>
             Qualidade e cuidado em cada detalhe
           </p>
         </div>
