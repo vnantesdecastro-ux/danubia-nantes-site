@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import { pageMetadata } from "@/lib/seo";
+import { STORE_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Miniaturas e canecas",
+  title: `${STORE_NAME} | Miniaturas e canecas`,
   description:
-    "Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas, feitas no ateliê da Danúbia Nantes.",
+    `Miniaturas de carros personalizadas (Fuscas, Kombis) e canecas exclusivas, feitas no ${STORE_NAME}.`,
   path: "/",
 });
 

@@ -8,7 +8,7 @@
    ```
 
 2. **Você deve ver:**
-   - ✅ Página inicial com o nome "Danúbia Nantes Personalizados"
+   - ✅ Página inicial com o nome "Ateliê Nômade"
    - ✅ Header com logo e menu
    - ✅ Botões "Ver Produtos" e "Conheça Mais"
    - ✅ Footer

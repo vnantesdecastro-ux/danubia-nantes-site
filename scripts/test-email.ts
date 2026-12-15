@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer'
 import * as dotenv from 'dotenv'
 import { resolve } from 'path'
+import { STORE_NAME } from '../lib/brand'
 
 // Carregar variáveis de ambiente
 dotenv.config({ path: resolve(process.cwd(), '.env') })
@@ -63,9 +64,9 @@ async function testEmail() {
   console.log('📧 Enviando email de teste...')
   try {
     const info = await transporter.sendMail({
-      from: `"Danúbia Nantes Personalizados" <${emailUser}>`,
+      from: `"${STORE_NAME}" <${emailUser}>`,
       to: emailUser, // Enviar para o próprio email
-      subject: '🧪 Teste de Email - Danúbia Nantes',
+      subject: `🧪 Teste de Email - ${STORE_NAME}`,
       html: `
         <h1>Email de Teste</h1>
         <p>Se você recebeu este email, a configuração está funcionando! ✅</p>

@@ -25,9 +25,9 @@ export const PAGE_LABELS: Record<SitePageSlug, string> = {
 
 export const PAGE_DEFAULTS: Record<SitePageSlug, SitePageContent> = {
   sobre: {
-    title: 'Sobre a Danúbia Nantes',
-    subtitle: 'Personalizados únicos para quem ama carros clássicos, detalhes e presentes feitos com carinho.',
-    body: `A Danúbia Nantes Personalizados nasceu do gosto por miniaturas de carros — Fuscas, Kombis e outros clássicos — e pela vontade de transformar objetos do dia a dia em peças exclusivas. Cada produto é pensado para ser especial: seja uma miniatura para coleção ou uma caneca com identidade própria.
+    title: 'Sobre o Ateliê Nômade',
+    subtitle: 'Peças únicas para quem ama carros clássicos, detalhes e presentes feitos com carinho.',
+    body: `O Ateliê Nômade nasceu do gosto por miniaturas de carros — Fuscas, Kombis e outros clássicos — e pela vontade de transformar objetos do dia a dia em peças exclusivas. Cada produto é pensado para ser especial: seja uma miniatura para coleção ou uma caneca com identidade própria.
 
 Trabalhamos com materiais escolhidos com cuidado e com um atendimento próximo. O objetivo é simples: você receber um item bonito, bem feito e com a história que combinou com você.`,
     whatsapp: '',

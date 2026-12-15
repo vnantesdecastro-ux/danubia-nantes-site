@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { STORE_NAME } from '@/lib/brand'
 
 /**
  * Envia mensagem WhatsApp usando API externa
@@ -182,6 +183,6 @@ Seu pedido foi enviado e já está a caminho!
 Você pode rastrear seu pedido em:
 https://www.correios.com.br/precisa-de-ajuda/rastrear-objetos
 
-Obrigado por escolher a Danúbia Nantes Personalizados! ❤️`
+Obrigado por escolher o ${STORE_NAME}! ❤️`
 }
 

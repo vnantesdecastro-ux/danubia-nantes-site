@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto'
 import { prisma } from './prisma'
 import { isPostgresUrl } from './db-url'
+import { renameStoreName } from './brand'
 import {
   PAGE_DEFAULTS,
   type SitePageContent,
@@ -20,9 +21,9 @@ function mergeContent(slug: SitePageSlug, raw?: string | null): SitePageContent 
   try {
     const parsed = JSON.parse(raw) as Partial<SitePageContent>
     return {
-      title: parsed.title?.trim() || fallback.title,
-      subtitle: parsed.subtitle ?? fallback.subtitle,
-      body: parsed.body ?? fallback.body,
+      title: renameStoreName(parsed.title?.trim() || fallback.title),
+      subtitle: renameStoreName(parsed.subtitle ?? fallback.subtitle),
+      body: renameStoreName(parsed.body ?? fallback.body),
       whatsapp: parsed.whatsapp ?? fallback.whatsapp,
     }
   } catch {
